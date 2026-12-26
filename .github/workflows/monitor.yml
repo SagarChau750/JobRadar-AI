@@ -1,0 +1,47 @@
+name: Recruitment scan
+on:
+  schedule:
+    - cron: '47 0 * * *'
+    - cron: '47 6,12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['agent/**', '.github/workflows/monitor.yml']
+permissions:
+  contents: write
+concurrency:
+  group: scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r agent/requirements.txt
+      - run: python -m unittest discover -s agent
+      - run: python agent/monitor.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      - name: Publish public metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u data/jobs.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh recruitment feed"
+            git push
+          fi
+      - name: Morning digest
+        if: github.event.schedule == '47 0 * * *' && github.event_name == 'schedule'
+        run: python agent/digest.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
