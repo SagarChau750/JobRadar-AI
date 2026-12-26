@@ -1,14 +1,14 @@
 {
-  "checked": "26 Dec 2026 13:52 IST",
+  "checked": "26 Dec 2026 14:15 IST",
   "sources": {
     "SEBI": "1 notice",
     "IBPS": "4 notices",
-    "SBI": "HTTP 404 · check manually",
+    "SBI": "HTTP 404 · check manually · 2 two-source matches",
     "SIDBI": "1 notice",
     "RBI": "9 checked · 0 IT · 1 general",
     "NABARD": "Unavailable · check manually",
     "PFRDA": "No matches · check manually",
-    "IRDAI": "Unavailable · check manually",
+    "IRDAI": "No matches · check manually",
     "BOB": "Unavailable · check manually",
     "BOI": "Unavailable · check manually",
     "PNB": "Unavailable · check manually",
@@ -114,6 +114,50 @@
       "parsed": true
     },
     {
+      "org": "SBI",
+      "ref": "CRPD/SCO/2026-27/35",
+      "title": "SBI: DGM (Incident Response)",
+      "url": "https://sbi.bank.in/documents/77530/57941334/FINAL++ADVT+SCO+35++%281%29.pdf/7d8f73bd-bdec-6ff8-e50d-9dfea328a33e?t=1796884969238",
+      "stream": "Specialist",
+      "secondary": true,
+      "kind": "Reported · confirm with SBI",
+      "seen": "2026-12-26",
+      "end": "2026-12-31",
+      "refs": [
+        [
+          "Sarkari Postings",
+          "https://sarkaripostings.com/sbi/sco-advt-35-2026/"
+        ],
+        [
+          "FreeJobAlert",
+          "https://www.freejobalert.com/articles/sbi-dgm-incident-response-recruitment-2026-3089384"
+        ]
+      ],
+      "note": "Two sources agree on the advertisement, PDF link and deadline. Check eligibility and any changes with SBI."
+    },
+    {
+      "org": "SBI",
+      "ref": "CRPD/SCO/2026-27/37",
+      "title": "SBI: Market Research Analyst and 1 more post",
+      "url": "https://sbi.bank.in/documents/77530/57941334/22122026_DRAFT+ADVT+_SCO+_37.pdf/56b7f3dc-3371-9845-cd5b-1315ed4ba13b?t=1797933817281",
+      "stream": "Specialist",
+      "secondary": true,
+      "kind": "Reported · confirm with SBI",
+      "seen": "2026-12-26",
+      "end": "2027-01-11",
+      "refs": [
+        [
+          "Sarkari Postings",
+          "https://sarkaripostings.com/sbi/sco-advt-37-2026/"
+        ],
+        [
+          "FreeJobAlert",
+          "https://www.freejobalert.com/articles/sbi-recruitment-2026-market-research-analyst-process-analyst-3093271"
+        ]
+      ],
+      "note": "Two sources agree on the advertisement, PDF link and deadline. Check eligibility and any changes with SBI."
+    },
+    {
       "org": "SEBI",
       "title": "Grade A • Information Technology",
       "url": "https://www.sebi.gov.in/sebi_data/careerfiles/dec-2026/1798022178792.pdf",
@@ -122,5 +166,8 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": []
+  "changes": [
+    "https://sbi.bank.in/documents/77530/57941334/FINAL++ADVT+SCO+35++%281%29.pdf/7d8f73bd-bdec-6ff8-e50d-9dfea328a33e?t=1796884969238",
+    "https://sbi.bank.in/documents/77530/57941334/22122026_DRAFT+ADVT+_SCO+_37.pdf/56b7f3dc-3371-9845-cd5b-1315ed4ba13b?t=1797933817281"
+  ]
 }
