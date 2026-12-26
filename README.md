@@ -1,4 +1,4 @@
-# JobRadar AI · Android V2
+# JobRadar AI · Android V3
 
 A personal Android study planner and Indian public-sector IT recruitment monitor. No login, database or continuously running server. GitHub Actions scans public sites independently of the phone.
 
@@ -8,12 +8,18 @@ Download the APK from [Releases](https://github.com/SagarChau750/JobRadar-AI/rel
 
 ## On the phone
 
-- Home lists active and upcoming roles, recent updates and portal availability. Job counts require both registration dates. Dates are inclusive by IST day. Check the exact closing time independently.
+- Home prioritises the closest deadline, then upcoming recruitment. Estimates are labelled separately. Tap the bell for reminders, the sparkles for the assistant, or pull down to refresh. Dates are inclusive by IST day. Check the exact closing time independently.
 - Jobs includes lifecycle filters, search, saved roles and organisation targets. Watch targets are informational. Mark an application stage or import a PDF from the detail screen.
-- Calendar distinguishes announced dates from the estimated IBPS window. The latter uses three historical registration months. Saving an event-bearing role enables date reminders when alerts are enabled.
-- Prepare covers SEBI, IBPS SO and IBPS RRB with linked sources, topic checklists, an original practice quiz and a 150-minute daily plan. Charts show selected available cycles. No inferred cutoffs.
+- Calendar shows an agenda followed by the month view. The estimated IBPS window uses three historical registration months. Saving an event-bearing role follows its dates by default. Use the reminder button to override that setting. The first reminder also enables daily alerts.
+- Prepare covers SEBI, IBPS SO and IBPS RRB with linked sources, topic checklists, a rotating technical lesson with a practice question and a 150-minute daily plan. Charts show selected available cycles. No inferred cutoffs.
 - Profile holds device-only dates, degree, category, application tracking, appearance, reminders and optional Gemini configuration. Use YYYY-MM-DD. The eligibility checks cover the bundled SEBI and IBPS SO notices. Other listings require manual verification. Android may delay reminders. App-private files are not encrypted by this app. Clearing data erases them.
 - The assistant supports simple local queries. Free-form Gemini requests require an optional separate device key in SecureStore. Only the question and public listing context go to Google. Keep personal data out of questions. The Actions secret is never compiled into Android.
+
+## Understanding source checks
+
+The scanner tries the SBI current openings page and two alternate official listings. If none provides a usable recruitment section, the app shows a manual check message. A 404 is a failed request. It says nothing about whether SBI is hiring.
+
+For RBI the scanner counts distinct vacancy table links. It also reads details for broadly titled specialist and lateral recruitment notices. The IT lead count only describes the listings available in this scan. A missing table, human verification prompt or inaccessible detail page is flagged. Use the source links on Home for manual review.
 
 ## Alerts
 
