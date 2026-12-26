@@ -10,6 +10,7 @@ from urllib.parse import urljoin, urlsplit, urldefrag
 import pymupdf
 import requests
 from bs4 import BeautifulSoup
+from bank_portals import bank_listings
 
 sources = json.loads(Path('mobile/sources.json').read_text())
 path = Path('data/jobs.json')
@@ -146,60 +147,69 @@ def scan():
     def portal(org):
         base = sources[org]
         try:
-            if org == 'SIDBI':
-                base = 'https://www.sidbi.in/en'
-            try:
-                html = download(base, org)
-            except requests.RequestException:
-                if org != 'IBPS':
-                    raise
-                base = 'https://ibps.in/'
-                html = download(base, org)
-            if re.search(b'<title>[^<]*(?:captcha|access denied|just a moment)',html,re.I):
-                raise ValueError('Interactive check')
-            items = dict(links(html, org, base))
-            feed['sources'][org] = (f'{len(items)} notices' if len(items)>1 else '1 notice') if items else 'No matches · check manually'
+            if org in ('RBI','SBI'):
+                items, feed['sources'][org] = bank_listings(org,base,download,valid,now.year)
+            else:
+                items = ordinary_listings(org,base)
+                feed['sources'][org] = (f'{len(items)} notices' if len(items)>1 else '1 notice') if items else 'No matches · check manually'
             for url, title in list(items.items())[:12]:
-                if url in jobs and jobs[url]['title'] == title and jobs[url].get('parsed'):
-                    continue
-                job = dict(title=title, org=org, url=url, kind=classify(title),seen=today)
-                if url in jobs and jobs[url]['title']==title:
-                    job['seen']=jobs[url]['seen']
-                enrich(job,title)
-                note = 'Possible match · verify IT stream, experience and closing date.'
-                pdf = url if urlsplit(url).path.lower().endswith('.pdf') else ''
-                if not pdf:
-                    try:
-                        detail = BeautifulSoup(download(url, org), 'html.parser')
-                        for tag in detail.select('a[href],iframe[src],object[data]'):
-                            candidate = urljoin(url, tag.get('href') or tag.get('src') or tag.get('data'))
-                            if valid(candidate,org) and re.fullmatch(r'\s*apply (online|now)\s*',tag.get_text(),re.I):
-                                job['apply']=candidate
-                            if not pdf and valid(candidate, org) and '.pdf' in candidate.lower() and (
-                                    org == 'SEBI' or re.search('corrigendum|detailed advertisement|detailed notification',tag.get_text(),re.I)):
-                                pdf = candidate
-                    except Exception:
-                        pass
-                if pdf and pdf != url and pdf in jobs:
-                    continue
-                parsed=True
-                if pdf:
-                    try:
-                        with pymupdf.open(stream=download(pdf, org), filetype='pdf') as doc:
-                            text = ' '.join(page.get_text() for page in list_pages(doc))
-                        if re.search(r'(?:process|recruitment|advertisement).{0,80}\b(?:cancelled|withdrawn)\b', ' '.join(text.split()), re.I):
-                            jobs.pop(url,None)
-                            continue
-                        enrich(job,text)
-                        note = summarize(text) or ('PDF mentions IT · check eligibility and dates.' if re.search(r'information technology|IT Officer',text,re.I) else note)
-                    except Exception as exc:
-                        parsed=False
-                        print(org, 'PDF or model unavailable', type(exc).__name__)
-                jobs[url] = dict(**job, note=note,parsed=parsed)
+                process(org,url,title)
         except Exception as exc:
             feed['sources'][org] = 'Unavailable · check manually'
             print(org, type(exc).__name__)
         print(org, feed['sources'][org])
+
+    def ordinary_listings(org,base):
+        if org == 'SIDBI':
+            base = 'https://www.sidbi.in/en'
+        try:
+            html = download(base, org)
+        except requests.RequestException:
+            if org != 'IBPS':
+                raise
+            base = 'https://ibps.in/'
+            html = download(base, org)
+        if re.search(b'<title>[^<]*(?:captcha|access denied|just a moment)',html,re.I):
+            raise ValueError('Interactive check')
+        return dict(links(html, org, base))
+    def process(org,url,title):
+        if url in jobs and jobs[url]['title'] == title and jobs[url].get('parsed'):
+            return
+        job = dict(title=title, org=org, url=url, kind=classify(title),seen=today)
+        if url in jobs and jobs[url]['title']==title:
+            job['seen']=jobs[url]['seen']
+        enrich(job,title)
+        note = 'Possible match · verify IT stream, experience and closing date.'
+        pdf = url if urlsplit(url).path.lower().endswith('.pdf') else ''
+        if not pdf:
+            try:
+                detail = BeautifulSoup(download(url, org), 'html.parser')
+                for tag in detail.select('a[href],iframe[src],object[data]'):
+                    candidate = urljoin(url, tag.get('href') or tag.get('src') or tag.get('data'))
+                    if valid(candidate,org) and re.fullmatch(r'\s*apply (online|now)\s*',tag.get_text(),re.I):
+                        job['apply']=candidate
+                    if not pdf and valid(candidate, org) and '.pdf' in candidate.lower() and (
+                            org == 'SEBI' or re.search('corrigendum|detailed advertisement|detailed notification',tag.get_text(),re.I)):
+                        pdf = candidate
+            except Exception:
+                pass
+        if pdf and pdf != url and pdf in jobs:
+            return
+        parsed=True
+        if pdf:
+            try:
+                with pymupdf.open(stream=download(pdf, org), filetype='pdf') as doc:
+                    text = ' '.join(page.get_text() for page in list_pages(doc))
+                if re.search(r'(?:process|recruitment|advertisement).{0,80}\b(?:cancelled|withdrawn)\b', ' '.join(text.split()), re.I):
+                    jobs.pop(url,None)
+                    return
+                enrich(job,text)
+                note = summarize(text) or ('PDF mentions IT · check eligibility and dates.' if re.search(r'information technology|IT Officer',text,re.I) else note)
+            except Exception as exc:
+                parsed=False
+                print(org, 'PDF or model unavailable', type(exc).__name__)
+        jobs[url] = dict(**job, note=note,parsed=parsed)
+
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(portal,sources))
     feed['sources']={org:feed['sources'][org] for org in sources}
