@@ -106,7 +106,9 @@ export async function schedule(p: typeof initial) {
       },
     });
   }
-  for (const event of events(roles(p.feed)).filter((e) => p.marks[key(e.j)])) {
+  for (const event of events(roles(p.feed)).filter(
+    (e) => p.marks["remind:" + key(e.j)] ?? p.marks[key(e.j)],
+  )) {
     for (const offset of event.label === "Deadline" ? [7, 3, 1, 0] : [1, 0]) {
       const date = new Date(event.date + "T" + p.alertHour + ":00+05:30");
       date.setUTCDate(date.getUTCDate() - offset);

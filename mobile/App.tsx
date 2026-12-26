@@ -1,3 +1,5 @@
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle, Path, G } from "react-native-svg";
 import React, { useEffect, useState } from "react";
 import {
   View as V,
@@ -65,7 +67,14 @@ export default function App() {
     [job, detail] = useState<Role>(),
     [bot, show] = useState(false),
     [exam, pick] = useState(0),
-    [section, sectionSet] = useState("Syllabus"),
+    [section, sectionSet] = useState("Today"),
+    [more, expand] = useState(false),
+    [orgFilter, setOrg] = useState("Any"),
+    [edit, editing] = useState(false),
+    [agenda, agendaSet] = useState("All dates"),
+    [lesson, lessonSet] = useState(false),
+    [answerId, answerSet] = useState(""),
+    [coverage, coverageSet] = useState(false),
     [filter, choose] = useState("All"),
     [search, query] = useState(""),
     [term, terms] = useState("Any type"),
@@ -151,7 +160,26 @@ export default function App() {
       ["Update", "Check update"].includes(status(j, day)),
     ),
     allDates = events(list);
-  const watchKeys = list.filter(saved).map(key).join("|");
+  const follows = (j: Role) => p.marks["remind:" + key(j)] ?? saved(j);
+  const watchKeys = list.filter(follows).map(key).join("|");
+  async function remind(j: Role) {
+    const marks = {
+      ...p.marks,
+      ["remind:" + key(j)]: !(p.enabled && follows(j)),
+    };
+    if (!p.enabled) {
+      try {
+        await schedule({ ...p, marks });
+        update({ enabled: true, marks });
+        Alert.alert(
+          "Alerts enabled",
+          "Change daily briefings and study times in Profile.",
+        );
+      } catch (e) {
+        Alert.alert(String(e));
+      }
+    } else update({ marks });
+  }
   useEffect(() => {
     if (p.enabled) {
       const t = setTimeout(
@@ -280,6 +308,8 @@ export default function App() {
   function browse(f: string) {
     query("");
     terms("Any type");
+    setOrg("Any");
+    expand(false);
     choose(f);
     navigate(1);
   }
@@ -376,94 +406,390 @@ export default function App() {
   };
   const selected = filters[filter].filter(
     (j) =>
+      (orgFilter === "Any" || j.org === orgFilter) &&
       (term === "Any type" || j.terms === term) &&
       [j.org, j.title, j.kind, j.note]
         .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase().trim()),
   );
-  function home() {
+  const planToday = tasks(day),
+    doneToday = planToday.reduce(
+      (n, [k, m]) => n + (p.marks[day + k] ? m : 0),
+      0,
+    );
+  const future = allDates.filter((e) => e.date >= day);
+  const next =
+    [...hot].sort((a, b) => a.end!.localeCompare(b.end!))[0] ||
+    future.find((e) => e.j.notice || e.j.start)?.j ||
+    soon[0];
+  function band(label: string, action: string, fn: () => void) {
     return (
-      <>
-        <V
-          style={{
-            ...card,
-            backgroundColor: navy,
-            borderWidth: 0,
-            padding: 19,
-            gap: 14,
-          }}
-        >
-          <T style={{ ...tag, color: mint }}>BANKING IT / INDIA</T>
-          <T style={{ ...h, color: "white", fontSize: 25 }}>
-            {hot.length
-              ? hot.length + " open " + (hot.length === 1 ? "role" : "roles")
-              : "No verified openings"}
-          </T>
-          <T style={{ ...body, color: "#d4e3fe" }}>
-            {hot.length
-              ? "Review the deadline and requirements before you apply."
-              : "Check upcoming recruitment and recent notices. Some portals need manual review."}
-          </T>
-          <V style={row}>
-            {[
-              ["Upcoming", soon],
-              ["Likely matches", matches],
-              ["Closing soon", closing],
-            ].map(([k, v]) => (
-              <P
-                key={String(k)}
-                style={{
-                  flex: 1,
-                  borderLeftColor: "#557198",
-                  borderLeftWidth: 1,
-                  paddingLeft: 9,
-                }}
-                onPress={() => browse(String(k))}
-              >
-                <T style={{ ...h, fontSize: 23, color: "white" }}>{v.length}</T>
-                <T style={{ ...small, color: "#d4e3fe" }}>{String(k)}</T>
-              </P>
-            ))}
-          </V>
-          {button(
-            hot.length ? "View open jobs" : "Explore upcoming roles",
-            () => browse(hot.length ? "Open" : "Upcoming"),
-          )}
+      <V style={{ ...row, justifyContent: "space-between", marginVertical: 8 }}>
+        <T style={{ ...h, fontSize: 17, flex: 1 }}>{label}</T>
+        <P hitSlop={8} onPress={fn}>
+          <T style={tag}>{action}</T>
+        </P>
+      </V>
+    );
+  }
+  function item(
+    label: string,
+    sub: string,
+    left: React.ReactNode,
+    on: () => void,
+  ) {
+    return (
+      <P style={{ ...row, paddingVertical: 12 }} onPress={on}>
+        {left}
+        <V style={{ flex: 1, gap: 3 }}>
+          <T style={{ ...h, fontSize: 15 }}>{label}</T>
+          <T style={small}>{sub}</T>
         </V>
-        {!p.dob && (
-          <P style={{ ...row, marginVertical: 4 }} onPress={() => navigate(4)}>
-            <Icon name="person-circle-outline" size={22} color={blue} />
-            <T style={{ ...body, flex: 1, color: blue }}>
-              Set up your private profile to check eligibility →
+        <Icon name="chevron-forward" size={17} color={muted} />
+      </P>
+    );
+  }
+  function stripe(labels: string[], value: string, on: (v: string) => void) {
+    return (
+      <V
+        style={{
+          ...wrap,
+          borderBottomColor: line,
+          borderBottomWidth: 1,
+          marginBottom: 13,
+          columnGap: 16,
+        }}
+      >
+        {labels.map((l) => (
+          <P
+            onPress={() => on(l)}
+            key={l}
+            style={{
+              paddingVertical: 12,
+              borderBottomWidth: 2,
+              borderBottomColor: value === l ? blue : "transparent",
+            }}
+          >
+            <T
+              style={{
+                fontSize: 13,
+                fontWeight: "700",
+                color: value === l ? blue : muted,
+              }}
+            >
+              {l}
             </T>
           </P>
-        )}
-        {title("Priority opportunities")}
-        {[...new Set([...closing, ...matches, ...hot, ...soon])]
-          .slice(0, 3)
-          .map(tile)}
-        {!active.length &&
-          empty(
-            "No verified dates ahead. Follow organisations in the watchlist.",
-          )}
-        {title("Recruitment updates")}
-        {news.length
-          ? news.slice(0, 3).map(tile)
-          : empty("No recent updates in this feed.")}
-        {button("See all notices", () => browse("Updates"))}
-        {title("Portal coverage")}
-        <V style={card}>
-          <T style={body}>
-            No matches can mean a portal requires manual review. Check each
-            source directly.
-          </T>
-          {Object.entries(portals).map(([k, v]) => (
-            <P key={k} onPress={() => open(v)} style={row}>
-              <T style={{ ...tag, flex: 1 }}>{k} ↗</T>
-              <T style={small}>{p.feed.sources[k] || "Unchecked"}</T>
+        ))}
+      </V>
+    );
+  }
+  function searchField(home = false) {
+    const style = {
+      ...row,
+      backgroundColor: surface,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: line,
+      paddingHorizontal: 14,
+      minHeight: 48,
+    };
+    return home ? (
+      <P onPress={() => browse("All")} style={style}>
+        <Icon name="search" size={19} color={muted} />
+        <T style={body}>Search bank or IT role</T>
+      </P>
+    ) : (
+      <V style={row}>
+        <V style={{ ...style, flex: 1 }}>
+          <Icon name="search" size={18} color={muted} />
+          <TextInput
+            autoCorrect={false}
+            style={{ color: ink, flex: 1, fontSize: 15 }}
+            value={search}
+            onChangeText={query}
+            placeholder="Bank or IT role"
+            placeholderTextColor={muted}
+          />
+          {!!search && (
+            <P onPress={() => query("")}>
+              <Icon name="close-circle" color={blue} size={18} />
             </P>
+          )}
+        </V>
+        <P
+          accessibilityLabel="More filters"
+          style={{ padding: 12, backgroundColor: soft, borderRadius: 25 }}
+          onPress={() => expand(!more)}
+        >
+          <Icon name="options-outline" size={20} color={blue} />
+        </P>
+      </V>
+    );
+  }
+  function dateTile(e: (typeof future)[number]) {
+    const estimated = !!e.j.estimate;
+    return item(
+      e.j.org + " · " + (estimated ? "IT Officer" : e.j.title),
+      estimated
+        ? "Jul–Aug 2027 · Estimate"
+        : e.date.slice(0, 4) + " · " + e.label,
+      <V
+        style={{
+          width: 46,
+          height: 50,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: estimated ? "#ffedcb" : soft,
+          borderRadius: 12,
+        }}
+      >
+        <T style={{ ...h, color: estimated ? "#814707" : blue }}>
+          {estimated ? "Jul" : e.date.slice(8)}
+        </T>
+        <T
+          style={{ ...tag, fontSize: 10, color: estimated ? "#814707" : blue }}
+        >
+          {estimated
+            ? "AUG"
+            : new Date(e.date)
+                .toLocaleDateString("en-US", {
+                  month: "short",
+                  timeZone: "UTC",
+                })
+                .toUpperCase()}
+        </T>
+      </V>,
+      () => detail(e.j),
+    );
+  }
+  const inset = { ...card, paddingVertical: 2, gap: 0, marginBottom: 7 };
+  function home() {
+    const dt = next && (next.end || next.notice || next.start || next.estimate);
+    return (
+      <>
+        {searchField(true)}
+        {next && dt ? (
+          <LinearGradient
+            colors={["#0e2854", "#123e71", "#125c76"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.3 }}
+            style={{
+              padding: 18,
+              borderRadius: 20,
+              marginTop: 14,
+              gap: 7,
+              overflow: "hidden",
+            }}
+          >
+            <V
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                right: -27,
+                top: 33,
+                opacity: 0.42,
+              }}
+            >
+              <Svg width={160} height={140} viewBox="0 0 160 140">
+                <G stroke="#7de3d5" strokeWidth={1} fill="none">
+                  <Circle cx={83} cy={75} r={64} />
+                  <Circle cx={83} cy={75} r={54} />
+                  <G transform="rotate(-6 80 70)" fill="#153e6b">
+                    <Path d="M12 54L75 20 138 54Z M16 58H133V63H16Z M12 103H138V108H12Z M6 111H144V116H6Z" />
+                    <Path d="M31 49L75 26 118 49Z" />
+                    <Circle cx={75} cy={39} r={5} />
+                    {[23, 44, 66, 88, 110].map((x) => (
+                      <Path
+                        key={x}
+                        d={
+                          "M" + x + " 66h14v4h-2v27h2v4h-14v-4h2V70h-2Z m7 6v23"
+                        }
+                      />
+                    ))}
+                  </G>
+                </G>
+              </Svg>
+            </V>
+            <V style={row}>
+              <T
+                style={{
+                  ...tag,
+                  color: "#8af1ce",
+                  letterSpacing: 1.1,
+                  fontSize: 11,
+                  flex: 1,
+                }}
+              >
+                {next.estimate
+                  ? "PLANNING ESTIMATE"
+                  : next.notice
+                    ? "OFFICIAL ANNOUNCEMENT"
+                    : state(next).toUpperCase()}
+              </T>
+              <P
+                accessibilityLabel="Save role"
+                hitSlop={9}
+                onPress={() => toggle(key(next))}
+              >
+                <Icon
+                  name={saved(next) ? "bookmark" : "bookmark-outline"}
+                  size={23}
+                  color="white"
+                />
+              </P>
+            </V>
+            <T style={{ ...h, fontSize: 23, color: "white" }}>
+              {next.notice && next.org === "SEBI"
+                ? "SEBI Grade A · IT"
+                : next.org + " · " + next.title}
+            </T>
+            <T style={{ ...body, color: "#d6eaff" }}>
+              {next.posts ? next.posts + " posts · " : ""}
+              {next.pay || next.terms || "Verify dates on the official portal"}
+            </T>
+            <T style={{ ...h, color: "white", fontSize: 16, marginTop: 5 }}>
+              {next.estimate ? "Jul–Aug 2027" : fmt(dt)}
+            </T>
+            <T style={{ ...body, color: "#d6eaff", fontSize: 13 }}>
+              {next.estimate
+                ? "Based on three previous cycles"
+                : (next.end
+                    ? "Deadline"
+                    : next.notice
+                      ? "Detailed notice expected"
+                      : "Registration starts") +
+                  (days(dt, day) === 0
+                    ? " today"
+                    : " in " + days(dt, day) + " days")}
+            </T>
+            <V style={{ ...wrap, marginTop: 9 }}>
+              <P
+                style={{
+                  backgroundColor: "#8cf0cf",
+                  padding: 12,
+                  borderRadius: 11,
+                }}
+                onPress={() => detail(next)}
+              >
+                <T style={{ fontWeight: "700", color: navy, fontSize: 13 }}>
+                  View details →
+                </T>
+              </P>
+              <P
+                style={{
+                  ...row,
+                  padding: 11,
+                  borderRadius: 11,
+                  backgroundColor: "#183c64",
+                  borderWidth: 1,
+                  borderColor: "#627da0",
+                  gap: 5,
+                }}
+                onPress={() => remind(next)}
+              >
+                <Icon name="notifications-outline" color="white" size={16} />
+                <T style={{ fontWeight: "700", fontSize: 13, color: "white" }}>
+                  {p.enabled && follows(next) ? "Reminder set" : "Remind me"}
+                </T>
+              </P>
+            </V>
+          </LinearGradient>
+        ) : (
+          empty("No confirmed dates ahead. Check your watchlist.")
+        )}
+        {band("Recruitment timeline", "Calendar", () => {
+          agendaSet("All dates");
+          navigate(2);
+        })}
+        <V style={inset}>
+          {future.slice(0, 3).map((e, i) => (
+            <V
+              key={key(e.j) + e.label}
+              style={{ borderTopWidth: i ? 1 : 0, borderColor: line }}
+            >
+              {dateTile(e)}
+            </V>
           ))}
+          {!future.length &&
+            button("View watchlist", () => browse("Watchlist"))}
+        </V>
+        {band("Latest update", "See all", () => browse("Updates"))}
+        {news.length ? (
+          <V style={inset}>
+            {item(
+              news[0].org + " · " + (news[0].kind || "Notice"),
+              news[0].title.slice(0, 78),
+              <Icon name="document-text-outline" size={20} color={muted} />,
+              () => detail(news[0]),
+            )}
+          </V>
+        ) : (
+          empty("No recent updates")
+        )}
+        {band("Today’s practice", "Prepare", () => {
+          sectionSet("Today");
+          navigate(3);
+        })}
+        <V style={inset}>
+          {item(
+            planToday[0][0],
+            doneToday + " of 150 minutes · IT practice",
+            <V
+              style={{
+                width: 48,
+                height: 48,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Svg width={48} height={48} style={{ position: "absolute" }}>
+                <Circle
+                  cx="24"
+                  cy="24"
+                  r="21"
+                  stroke={line}
+                  fill="none"
+                  strokeWidth={5}
+                />
+                <Circle
+                  cx="24"
+                  cy="24"
+                  r="21"
+                  stroke="#13b68b"
+                  fill="none"
+                  strokeWidth={5}
+                  strokeDasharray={[132, 132]}
+                  strokeDashoffset={132 * (1 - doneToday / 150)}
+                  transform="rotate(-90 24 24)"
+                />
+              </Svg>
+              <T style={{ ...small, color: ink }}>
+                {Math.round(doneToday / 1.5)}%
+              </T>
+            </V>,
+            () => {
+              sectionSet("Today");
+              navigate(3);
+            },
+          )}
+        </V>
+        {band("Source checks", coverage ? "Hide" : "All portals", () =>
+          coverageSet(!coverage),
+        )}
+        <V style={card}>
+          {Object.entries(portals)
+            .filter(([k]) => coverage || ["SBI", "RBI"].includes(k))
+            .map(([k, v]) => (
+              <P key={k} onPress={() => open(v)} style={row}>
+                <T style={tag}>{k} ↗</T>
+                <T style={{ ...small, flex: 1, textAlign: "right" }}>
+                  {p.feed.sources[k] || "Unchecked"}
+                </T>
+              </P>
+            ))}
+          <T style={small}>{p.feed.checked || "Pull to refresh"}</T>
         </V>
       </>
     );
@@ -529,10 +855,14 @@ export default function App() {
           {j.apply &&
             hot.includes(j) &&
             button("Apply on official site ↗", () => open(j.apply!), true)}
-          {button(saved(j) ? "Remove from saved" : "Save & follow dates", () =>
+          {button(saved(j) ? "Remove from saved" : "Save role", () =>
             toggle(key(j)),
           )}
-          <T style={small}>Enable alerts in Profile for saved dates.</T>
+          {allDates.some((e) => e.date >= day && key(e.j) === key(j)) &&
+            button(
+              p.enabled && follows(j) ? "Remove reminder" : "Remind me",
+              () => remind(j),
+            )}
         </V>
         <V style={card}>
           <T style={h}>{r.label}</T>
@@ -545,7 +875,10 @@ export default function App() {
             Preliminary assessment only. Verify the final notice, category
             documents, nationality and qualification equivalence.
           </T>
-          {button("Edit profile", () => navigate(4))}
+          {button("Edit profile", () => {
+            editing(true);
+            navigate(4);
+          })}
         </V>
         {!j.watch && (
           <V style={card}>
@@ -608,7 +941,7 @@ export default function App() {
       </>
     );
   }
-  function calendar() {
+  function monthGrid() {
     const [y, m] = month.split("-").map(Number),
       monthAt = (offset: number) =>
         new Date(Date.UTC(y, m - 1 + offset, 1)).toISOString().slice(0, 7);
@@ -695,6 +1028,51 @@ export default function App() {
       </>
     );
   }
+  function calendar() {
+    const shown = future.filter(
+      (e) =>
+        agenda === "All dates" ||
+        (agenda === "Official only" && !e.j.estimate) ||
+        (agenda === "Reminders" && p.enabled && follows(e.j)),
+    );
+    return (
+      <>
+        {stripe(["All dates", "Official only", "Reminders"], agenda, agendaSet)}
+        {shown.map((e) => (
+          <V key={key(e.j) + e.label}>
+            {title(
+              e.j.estimate
+                ? "July–August 2027"
+                : new Date(e.date).toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  }),
+            )}
+            <V style={card}>
+              <T style={tag}>
+                {e.j.estimate ? "HISTORICAL ESTIMATE" : "OFFICIAL DATE"}
+              </T>
+              {dateTile(e)}
+              <T style={body}>
+                {e.j.estimate
+                  ? e.j.note
+                  : days(e.date, day) +
+                    " days away · Check the official notice for changes."}
+              </T>
+              {button(
+                p.enabled && follows(e.j) ? "Remove reminder" : "Set reminder",
+                () => remind(e.j),
+              )}
+            </V>
+          </V>
+        ))}
+        {!shown.length && empty("No upcoming dates in this view.")}
+        {title("Month view")}
+        {monthGrid()}
+      </>
+    );
+  }
   function prepare() {
     const [org, titleText, year, url, analysis, bars, topics] = guides[
       exam
@@ -707,6 +1085,8 @@ export default function App() {
       [string, number][],
       [string, string][],
     ];
+    const [lessonText, prompt, choices, correct, reason] =
+      lessons[new Date(day).getUTCDay()];
     const questions = [
       [
         "Which traversal returns sorted keys in a binary search tree?",
@@ -738,21 +1118,77 @@ export default function App() {
       progress = plan.reduce((s, [k, v]) => s + (p.marks[day + k] ? v : 0), 0);
     return (
       <>
-        {options(["SEBI", "IBPS SO", "IBPS RRB"], org, (v) =>
+        {stripe(["SEBI", "IBPS SO", "IBPS RRB"], org, (v) =>
           pick(["SEBI", "IBPS SO", "IBPS RRB"].indexOf(v)),
         )}
-        {title(titleText)}
-        {options(
-          ["Syllabus", "History", "Practice", "Today"],
+        {stripe(
+          ["Today", "Syllabus", "History", "Practice"],
           section,
           sectionSet,
         )}
-        <V style={{ height: 14 }} />
         {section === "Today" ? (
-          <V style={card}>
-            <T style={h}>{progress} of 150 minutes</T>
-            {plan.map(([k, v]) => check(day + k, k + " · " + v + " min"))}
-          </V>
+          <>
+            <LinearGradient
+              colors={["#0e2854", "#125c76"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0.4 }}
+              style={{ padding: 19, borderRadius: 19, gap: 9 }}
+            >
+              <T style={{ ...tag, color: mint }}>
+                {org} · {titleText}
+              </T>
+              <T style={{ ...h, color: "white", fontSize: 23 }}>
+                Today’s study plan
+              </T>
+              <T style={{ ...body, color: "#d6eaff" }}>
+                {progress} of 150 minutes complete
+              </T>
+              <V
+                style={{
+                  height: 6,
+                  borderRadius: 5,
+                  backgroundColor: "#456889",
+                }}
+              >
+                <V
+                  style={{
+                    height: 6,
+                    borderRadius: 5,
+                    backgroundColor: mint,
+                    width: (progress / 1.5 + "%") as any,
+                  }}
+                />
+              </V>
+            </LinearGradient>
+            {title("Technical lesson")}
+            <V style={card}>
+              <T style={tag}>TECHNICAL · 60 MIN</T>
+              <T style={h}>{plan[0][0]}</T>
+              <T style={body}>{lessonText}</T>
+              {button(lesson ? "Hide question" : "Try a question →", () =>
+                lessonSet(!lesson),
+              )}
+              {lesson && (
+                <>
+                  <T style={body}>{prompt}</T>
+                  {options(choices, answerId, answerSet)}
+                  {!!answerId && (
+                    <T style={tag}>
+                      {answerId === correct ? "Correct. " : "Try again. "}
+                      {reason}
+                    </T>
+                  )}
+                </>
+              )}
+              {check(day + plan[0][0], "Mark technical session complete")}
+            </V>
+            {title("Next up")}
+            <V style={card}>
+              {plan
+                .slice(1)
+                .map(([k, v]) => check(day + k, k + " · " + v + " min"))}
+            </V>
+          </>
         ) : section === "Practice" ? (
           <>
             <V style={card}>
@@ -896,36 +1332,99 @@ export default function App() {
     return (
       <>
         <V style={card}>
-          <T style={h}>Private eligibility profile</T>
-          <T style={body}>
-            Stored on this phone. Use the degree result date and the first day
-            of relevant full-time work.
-          </T>
-          {field("First name", p.name, (name) => update({ name }))}
-          {(["dob", "grad", "joined"] as const).map((k, i) => (
-            <V key={k}>
-              {field(
-                ["Birth date", "Graduation result", "Employment start"][i],
-                p[k],
-                (v) => update({ [k]: v.trim() }),
-                "YYYY-MM-DD",
-              )}
-              {!!p[k] && !iso(p[k]) && <T style={tag}>Check date format</T>}
+          <V style={row}>
+            <V
+              style={{
+                width: 52,
+                height: 52,
+                backgroundColor: "#8cf0cf",
+                borderRadius: 26,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <T style={{ ...h, color: navy }}>
+                {p.name
+                  .trim()
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .toUpperCase()
+                  .slice(0, 2) || "IT"}
+              </T>
             </V>
-          ))}
-          <T style={small}>Degree</T>
-          {options(["B.Tech CSE", "B.Tech IT", "Other"], p.degree, (degree) =>
-            update({ degree }),
-          )}
-          {field("CGPA · for reference", p.score, (score) => update({ score }))}
-          <T style={small}>Category</T>
-          {options(
-            ["General", "OBC-NCL", "SC", "ST", "EWS", "Other"],
-            p.category,
-            (category) => update({ category }),
+            <V style={{ flex: 1 }}>
+              <T style={h}>{p.name || "Your profile"}</T>
+              <T style={small}>Banking IT · Pan India</T>
+            </V>
+            {button(edit ? "Done" : "Edit", () => editing(!edit))}
+          </V>
+          {!edit ? (
+            [
+              ["Degree", p.degree],
+              ["CGPA", p.score],
+              ["Category", p.category],
+              ["Experience", iso(p.joined) ? "Since " + fmt(p.joined) : ""],
+            ].map(([k, v]) => (
+              <V style={row} key={k}>
+                <T style={{ ...body, flex: 1 }}>{k}</T>
+                <T style={{ ...tag, color: ink }}>{v || "Add details"}</T>
+              </V>
+            ))
+          ) : (
+            <>
+              <T style={body}>
+                Stored on this phone. Use the degree result date and the first
+                day of relevant full-time work.
+              </T>
+              {field("First name", p.name, (name) => update({ name }))}
+              {(["dob", "grad", "joined"] as const).map((k, i) => (
+                <V key={k}>
+                  {field(
+                    ["Birth date", "Graduation result", "Employment start"][i],
+                    p[k],
+                    (v) => update({ [k]: v.trim() }),
+                    "YYYY-MM-DD",
+                  )}
+                  {!!p[k] && !iso(p[k]) && <T style={tag}>Check date format</T>}
+                </V>
+              ))}
+              <T style={small}>Degree</T>
+              {options(
+                ["B.Tech CSE", "B.Tech IT", "Other"],
+                p.degree,
+                (degree) => update({ degree }),
+              )}
+              {field("CGPA · for reference", p.score, (score) =>
+                update({ score }),
+              )}
+              <T style={small}>Category</T>
+              {options(
+                ["General", "OBC-NCL", "SC", "ST", "EWS", "Other"],
+                p.category,
+                (category) => update({ category }),
+              )}
+            </>
           )}
           {button(p.dark ? "Use light theme" : "Use dark theme", () =>
             update({ dark: !p.dark }),
+          )}
+        </V>
+        <V style={card}>
+          {item(
+            "Saved jobs",
+            list.filter(saved).length + " saved",
+            <Icon name="bookmark-outline" size={20} color={blue} />,
+            () => browse("Saved"),
+          )}
+          {item(
+            "My reminders",
+            "View scheduled dates",
+            <Icon name="notifications-outline" size={20} color={blue} />,
+            () => {
+              agendaSet("Reminders");
+              navigate(2);
+            },
           )}
         </V>
         <V style={card}>
@@ -1072,37 +1571,60 @@ export default function App() {
           >
             <Icon name="arrow-back" size={24} color={ink} />
           </P>
-        ) : (
-          <V style={{ padding: 9, borderRadius: 14, backgroundColor: navy }}>
-            <Icon name="radio" color={mint} size={23} />
-          </V>
-        )}
+        ) : null}
         <V style={{ flex: 1 }}>
-          <T style={{ ...h, fontSize: 22 }} numberOfLines={1}>
-            {screen}
-          </T>
           <T style={small}>
             {offline
               ? "Offline · cached data"
               : busy
                 ? "Refreshing…"
-                : p.feed.checked
-                  ? "Scan · " + p.feed.checked
-                  : "Offline starter guide"}
+                : tab === 0
+                  ? new Date(day).toLocaleDateString("en-IN", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    })
+                  : "JobRadar"}
+          </T>
+          <T style={{ ...h, fontSize: 24 }} numberOfLines={1}>
+            {screen}
           </T>
         </V>
-        <P onPress={refresh} hitSlop={10}>
-          {busy ? (
-            <ActivityIndicator color={blue} />
-          ) : (
-            <Icon name="refresh" size={22} color={blue} />
-          )}
-        </P>
+        {!job && !bot && (
+          <>
+            <P
+              accessibilityLabel="Ask JobRadar"
+              hitSlop={7}
+              onPress={() => show(true)}
+              style={{ padding: 10 }}
+            >
+              <Icon name="sparkles-outline" color={blue} size={21} />
+            </P>
+            <P
+              accessibilityLabel="Reminders"
+              onPress={() => {
+                agendaSet("Reminders");
+                navigate(2);
+              }}
+              style={{
+                padding: 10,
+                borderRadius: 24,
+                backgroundColor: surface,
+                borderWidth: 1,
+                borderColor: line,
+              }}
+            >
+              <Icon name="notifications-outline" color={ink} size={21} />
+            </P>
+          </>
+        )}
       </V>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         key={job ? key(job) : bot ? "assistant" : tab}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 95 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 26 }}
         refreshControl={
           <RefreshControl refreshing={busy} onRefresh={refresh} />
         }
@@ -1145,20 +1667,33 @@ export default function App() {
           home()
         ) : tab === 1 ? (
           <>
-            <V style={card}>
-              {field(
-                "Search banking & regulatory IT",
-                search,
-                query,
-                "Bank, role or keyword",
+            {searchField()}
+            {stripe(["All", "Upcoming", "Updates", "Saved"], filter, choose)}
+            {more && (
+              <V style={card}>
+                <T style={h}>More filters</T>
+                {options(
+                  [
+                    "Open",
+                    "Likely matches",
+                    "Closing soon",
+                    "Watchlist",
+                    "Past",
+                  ],
+                  filter,
+                  choose,
+                )}
+                {options(["Any type", "Regular", "Contract"], term, terms)}
+                {options(["Any", ...Object.keys(portals)], orgFilter, setOrg)}
+                {button("Clear filters", () => browse("All"))}
+              </V>
+            )}
+            {(orgFilter !== "Any" ||
+              term !== "Any type" ||
+              !["All", "Upcoming", "Updates", "Saved"].includes(filter)) &&
+              button([filter, orgFilter, term].join(" · ") + " ×", () =>
+                browse("All"),
               )}
-              {options(Object.keys(filters), filter, choose)}
-              {options(["Any type", "Regular", "Contract"], term, terms)}
-            </V>
-            <T style={{ ...small, marginBottom: 10 }}>
-              {selected.length} results · Updates may include past recruitment.
-              Confirm deadlines at the source.
-            </T>
             {selected.length
               ? selected.map(tile)
               : empty(
@@ -1173,23 +1708,6 @@ export default function App() {
           profile()
         )}
       </ScrollView>
-      {!bot && !job && (
-        <P
-          onPress={() => show(true)}
-          accessibilityLabel="Ask JobRadar"
-          style={{
-            position: "absolute",
-            right: 18,
-            bottom: 97,
-            backgroundColor: "#2057c8",
-            padding: 15,
-            borderRadius: 28,
-            elevation: 4,
-          }}
-        >
-          <Icon name="sparkles" color="white" size={23} />
-        </P>
-      )}
       <V
         style={{
           ...row,
@@ -1207,7 +1725,20 @@ export default function App() {
             onPress={() => navigate(i)}
             style={{ flex: 1, alignItems: "center", gap: 4 }}
           >
-            <Icon name={icons[i]} color={tab === i ? blue : muted} size={22} />
+            <V
+              style={{
+                backgroundColor: tab === i ? soft : surface,
+                paddingHorizontal: 13,
+                paddingVertical: 5,
+                borderRadius: 18,
+              }}
+            >
+              <Icon
+                name={icons[i]}
+                color={tab === i ? blue : muted}
+                size={20}
+              />
+            </V>
             <T
               style={{
                 fontSize: 11,
@@ -1223,3 +1754,55 @@ export default function App() {
     </V>
   );
 }
+
+const lessons: [string, string, string[], string, string][] = [
+  [
+    "Try the five questions under Practice without notes. For each error, write down the rule you missed and solve a similar problem.",
+    "Which data structure processes tasks in arrival order?",
+    ["Stack", "Queue", "Heap"],
+    "Queue",
+    "FIFO serves the earliest arrival first.",
+  ],
+  [
+    "A LEFT JOIN keeps every row in the left table. With no matching orders, the customer still appears with NULL order fields. Indexing orders.customer_id can speed up matching.",
+    "Which join keeps only rows matching on both sides?",
+    ["LEFT JOIN", "INNER JOIN", "FULL JOIN"],
+    "INNER JOIN",
+    "Outer joins preserve unmatched rows.",
+  ],
+  [
+    "A /26 network leaves six host bits in IPv4. That gives 64 addresses, including the network and broadcast addresses.",
+    "How many usable hosts does a conventional /26 subnet support?",
+    ["64", "62", "32"],
+    "62",
+    "Reserve the first and last addresses.",
+  ],
+  [
+    "A deadlock can occur when two transactions wait for resources held by one another. Acquiring locks in a consistent order prevents cycles.",
+    "Which condition does consistent lock ordering prevent?",
+    ["Mutual exclusion", "Circular wait", "Hold and wait"],
+    "Circular wait",
+    "A fixed order prevents dependencies forming a loop.",
+  ],
+  [
+    "A hash table maps keys to buckets. Collisions can put distinct keys in the same bucket, so comparing the original keys matters.",
+    "Which structure provides expected constant-time lookup by key?",
+    ["Sorted array", "Hash table", "Linked list"],
+    "Hash table",
+    "A well-distributed hash spreads lookups across buckets.",
+  ],
+  [
+    "In dependency injection, a class receives dependencies externally. Tests can supply controlled implementations without calling a real database.",
+    "Which technique passes a repository to a constructor?",
+    ["Inheritance", "Constructor injection", "Singleton"],
+    "Constructor injection",
+    "The caller supplies the implementation.",
+  ],
+  [
+    "Binary search halves the remaining range at every comparison in a sorted array. Try tracing a search for 7 in [1, 3, 5, 7, 9].",
+    "What is the worst-case search time?",
+    ["O(n)", "O(log n)", "O(1)"],
+    "O(log n)",
+    "Each comparison eliminates about half the remaining elements.",
+  ],
+];

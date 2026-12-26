@@ -2,7 +2,7 @@
   "expo": {
     "name": "JobRadar AI",
     "slug": "jobradar-ai",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "orientation": "portrait",
     "plugins": [
       "expo-notifications",
@@ -13,7 +13,7 @@
       "permissions": [
         "POST_NOTIFICATIONS"
       ],
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false
     }
   }
