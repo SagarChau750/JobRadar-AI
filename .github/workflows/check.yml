@@ -16,13 +16,22 @@ jobs:
           import os, smtplib, ssl
           if '@' not in os.environ['MAIL_TO']:
               raise SystemExit('Check recipient setting')
-          try:
-              with smtplib.SMTP_SSL('smtp.gmail.com',465,context=ssl.create_default_context(),timeout=25) as smtp:
-                  smtp.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'])
-          except smtplib.SMTPResponseException as e:
-              raise SystemExit(f'Gmail status {e.smtp_code}')
-          except Exception as e:
-              raise SystemExit(type(e).__name__)
+          for port in (465,587):
+              try:
+                  ctx=ssl.create_default_context()
+                  client = smtplib.SMTP_SSL('smtp.gmail.com',465,context=ctx,timeout=20) if port==465 else smtplib.SMTP('smtp.gmail.com',587,timeout=20)
+                  with client as smtp:
+                      if port==587:
+                          smtp.starttls(context=ctx)
+                      smtp.login(os.environ['SMTP_USER'].strip(), ''.join(os.environ['SMTP_PASS'].split()))
+                  print('Connected',port)
+                  break
+              except smtplib.SMTPResponseException as e:
+                  raise SystemExit(f'Gmail status {e.smtp_code}')
+              except Exception as e:
+                  print('Connection issue',port,type(e).__name__)
+          else:
+              raise SystemExit('Connection failed')
           PY
       - name: Gemini generation
         if: always()
@@ -32,10 +41,16 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
-          model = os.getenv('MODEL') or 'gemini-2.5-flash'
+          key=os.environ['KEY'].strip()
+          lookup=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models',headers={'x-goog-api-key':key})
+          with urllib.request.urlopen(lookup,timeout=20) as response:
+              models=[m['name'][7:] for m in json.load(response)['models'] if 'generateContent' in m.get('supportedGenerationMethods',[]) and 'flash' in m['name'] and 'image' not in m['name'] and 'tts' not in m['name']]
+          print('Flash options',models)
+          model = os.getenv('MODEL') or 'gemini-flash-latest'
+          print('Checking model',model)
           url = 'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent'
           body = {'contents':[{'parts':[{'text':'Reply only OK'}]}]}
-          req = urllib.request.Request(url,json.dumps(body).encode(),{'Content-Type':'application/json','x-goog-api-key':os.environ['KEY']})
+          req = urllib.request.Request(url,json.dumps(body).encode(),{'Content-Type':'application/json','x-goog-api-key':key})
           try:
               with urllib.request.urlopen(req,timeout=30) as response:
                   if not json.load(response)['candidates'][0]['content']['parts'][0]['text'].strip():
