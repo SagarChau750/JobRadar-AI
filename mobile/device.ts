@@ -22,6 +22,8 @@ export const initial = {
   grad: "",
   joined: "",
   score: "",
+  percent: "",
+  fallback: false,
   dark: false,
   enabled: false,
   hour: "20:00",
@@ -91,7 +93,7 @@ export async function schedule(p: typeof initial) {
     [p.hour, "Your IT practice", "Start today’s 150-minute plan in Prepare."],
     [
       p.alertHour,
-      "Banking IT briefing",
+      "Banking jobs briefing",
       "Check the latest notices and upcoming deadlines.",
     ],
   ]) {
@@ -153,6 +155,7 @@ export async function ask(question: string, jobs: Role[]) {
       j.note,
       j.end,
       j.notice,
+      j.plannedMonth,
       j.url,
     ]);
   const prompt =

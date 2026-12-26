@@ -44,6 +44,7 @@ import {
   events,
   tasks,
   historyRows,
+  monthLabel,
 } from "./radar";
 import guides from "./guides.json";
 const tabs = ["Home", "Jobs", "Calendar", "Prepare", "Profile"];
@@ -159,7 +160,12 @@ export default function App() {
     news = list.filter((j) =>
       ["Update", "Check update"].includes(status(j, day)),
     ),
-    allDates = events(list);
+    allDates = events(list).filter(
+      (e) => e.label !== "Exam" || stateForExam(e.j),
+    );
+  function stateForExam(j: Role) {
+    return !!stage(j) || saved(j) || status(j, day) !== "Past";
+  }
   const follows = (j: Role) => p.marks["remind:" + key(j)] ?? saved(j);
   const watchKeys = list.filter(follows).map(key).join("|");
   async function remind(j: Role) {
@@ -361,20 +367,25 @@ export default function App() {
             {j.title}
           </T>
           <T style={body} numberOfLines={3}>
-            {j.notice
-              ? fmt(j.notice) + " · Detailed notice expected"
-              : j.estimate
-                ? "Jul–Aug 2027 · Estimate from 3 cycles"
-                : j.end
-                  ? "Original deadline · " + fmt(j.end)
-                  : j.watch
-                    ? p.feed.sources[j.org] || "Check official portal"
-                    : (j.kind || "Notice") + " · Seen " + fmt(j.seen)}
+            {j.plannedMonth
+              ? monthLabel(j) + " · Indicative month"
+              : j.notice
+                ? fmt(j.notice) + " · Detailed notice expected"
+                : j.estimate
+                  ? "Jul–Aug 2027 · Estimate from 3 cycles"
+                  : j.end
+                    ? "Original deadline · " + fmt(j.end)
+                    : j.watch
+                      ? p.feed.sources[j.org] || "Check official portal"
+                      : (j.kind || "Notice") + " · Seen " + fmt(j.seen)}
           </T>
           <V style={row}>
             <T style={{ ...small, flex: 1 }}>
               {[
-                j.posts ? j.posts + " IT posts" : "",
+                j.posts
+                  ? j.posts +
+                    (j.stream === "General" ? " general posts" : " IT posts")
+                  : "",
                 j.terms,
                 j.cut ? report(j, p).label : "",
                 stage(j),
@@ -395,6 +406,12 @@ export default function App() {
   );
   const filters: Record<string, Role[]> = {
     All: [...hot, ...soon, ...news],
+    General: [
+      ...hot,
+      ...soon,
+      ...news,
+      ...list.filter((j) => state(j) === "Past"),
+    ].filter((j) => j.stream === "General"),
     Open: hot,
     Upcoming: soon,
     "Likely matches": matches,
@@ -421,8 +438,8 @@ export default function App() {
   const future = allDates.filter((e) => e.date >= day);
   const next =
     [...hot].sort((a, b) => a.end!.localeCompare(b.end!))[0] ||
-    future.find((e) => e.j.notice || e.j.start)?.j ||
-    soon[0];
+    future.find((e) => e.label !== "Exam" && (e.j.notice || e.j.start))?.j ||
+    soon.find((j) => !j.plannedMonth);
   function band(label: string, action: string, fn: () => void) {
     return (
       <V style={{ ...row, justifyContent: "space-between", marginVertical: 8 }}>
@@ -498,7 +515,7 @@ export default function App() {
     return home ? (
       <P onPress={() => browse("All")} style={style}>
         <Icon name="search" size={19} color={muted} />
-        <T style={body}>Search bank or IT role</T>
+        <T style={body}>Search IT and general banking roles</T>
       </P>
     ) : (
       <V style={row}>
@@ -509,7 +526,7 @@ export default function App() {
             style={{ color: ink, flex: 1, fontSize: 15 }}
             value={search}
             onChangeText={query}
-            placeholder="Bank or IT role"
+            placeholder="Bank or role"
             placeholderTextColor={muted}
           />
           {!!search && (
@@ -566,7 +583,11 @@ export default function App() {
   }
   const inset = { ...card, paddingVertical: 2, gap: 0, marginBottom: 7 };
   function home() {
-    const dt = next && (next.end || next.notice || next.start || next.estimate);
+    const dt =
+      next &&
+      (next.notice ||
+        (next.start && next.start > day ? next.start : next.end) ||
+        next.estimate);
     return (
       <>
         {searchField(true)}
@@ -641,7 +662,7 @@ export default function App() {
               </P>
             </V>
             <T style={{ ...h, fontSize: 23, color: "white" }}>
-              {next.notice && next.org === "SEBI"
+              {next.notice && next.org === "SEBI" && !next.stream
                 ? "SEBI Grade A · IT"
                 : next.org + " · " + next.title}
             </T>
@@ -655,7 +676,7 @@ export default function App() {
             <T style={{ ...body, color: "#d6eaff", fontSize: 13 }}>
               {next.estimate
                 ? "Based on three previous cycles"
-                : (next.end
+                : (next.end && dt === next.end
                     ? "Deadline"
                     : next.notice
                       ? "Detailed notice expected"
@@ -714,6 +735,25 @@ export default function App() {
           ))}
           {!future.length &&
             button("View watchlist", () => browse("Watchlist"))}
+        </V>
+        {band("General banking roles", "View all", () => browse("General"))}
+        <V style={inset}>
+          {soon
+            .filter((j) => j.stream === "General")
+            .map((j) => (
+              <V key={key(j)}>
+                {item(
+                  j.org + " · " + j.title,
+                  j.plannedMonth
+                    ? monthLabel(j) + " · Indicative"
+                    : fmt(j.notice || j.start) + " · " + report(j, p).label,
+                  <Icon name="business-outline" color={blue} size={19} />,
+                  () => detail(j),
+                )}
+              </V>
+            ))}
+          {!soon.some((j) => j.stream === "General") &&
+            button("Review notices", () => browse("General"))}
         </V>
         {band("Latest update", "See all", () => browse("Updates"))}
         {news.length ? (
@@ -813,7 +853,10 @@ export default function App() {
     const r = report(j, p),
       entry = record(j);
     const info = [
-      ["IT vacancies", j.posts?.toString()],
+      [
+        j.stream === "General" ? "General stream vacancies" : "IT vacancies",
+        j.posts?.toString(),
+      ],
       ["OBC vacancies", j.obc?.toString()],
       ["Employment", j.terms],
       ["Pay", j.pay],
@@ -842,6 +885,11 @@ export default function App() {
           <T style={tag}>{j.org}</T>
           <T style={{ ...h, fontSize: 23 }}>{j.title}</T>
           <T style={body}>{j.note}</T>
+          {j.plannedMonth && (
+            <T style={tag}>
+              {monthLabel(j)} · Indicative notification month only
+            </T>
+          )}
           {j.end && days(j.end, day) >= 0 && (
             <T style={tag}>{days(j.end, day)} days until deadline</T>
           )}
@@ -893,7 +941,8 @@ export default function App() {
             ))}
           </V>
         )}
-        {["SEBI", "IBPS"].includes(j.org) &&
+        {j.stream !== "General" &&
+          ["SEBI", "IBPS"].includes(j.org) &&
           button("Explore syllabus & history", () => {
             pick(j.org === "SEBI" ? 0 : j.title.includes("RRB") ? 2 : 1);
             navigate(3);
@@ -1038,6 +1087,19 @@ export default function App() {
     return (
       <>
         {stripe(["All dates", "Official only", "Reminders"], agenda, agendaSet)}
+        {agenda !== "Reminders" &&
+          soon
+            .filter((j) => j.plannedMonth)
+            .map((j) => (
+              <V key={key(j)} style={inset}>
+                {item(
+                  j.org + " · " + j.title,
+                  monthLabel(j) + " · Indicative month, date pending",
+                  <Icon name="calendar-outline" size={20} color={blue} />,
+                  () => detail(j),
+                )}
+              </V>
+            ))}
         {shown.map((e) => (
           <V key={key(e.j) + e.label}>
             {title(
@@ -1355,7 +1417,7 @@ export default function App() {
             </V>
             <V style={{ flex: 1 }}>
               <T style={h}>{p.name || "Your profile"}</T>
-              <T style={small}>Banking IT · Pan India</T>
+              <T style={small}>Banking IT & general · Pan India</T>
             </V>
             {button(edit ? "Done" : "Edit", () => editing(!edit))}
           </V>
@@ -1395,8 +1457,24 @@ export default function App() {
                 p.degree,
                 (degree) => update({ degree }),
               )}
-              {field("CGPA · for reference", p.score, (score) =>
+              {field("Aggregate CGPA out of 10", p.score, (score) =>
                 update({ score }),
+              )}
+              {field(
+                "Official aggregate percentage, if available",
+                p.percent,
+                (percent) => update({ percent }),
+              )}
+              <T style={small}>
+                Use your university’s conversion. Only use the notice’s CGPA
+                table if the university has no conversion rule.
+              </T>
+              {button(
+                p.fallback
+                  ? "✓ No university conversion rule"
+                  : "My university has no conversion rule",
+                () => update({ fallback: !p.fallback }),
+                p.fallback,
               )}
               <T style={small}>Category</T>
               {options(
@@ -1501,13 +1579,15 @@ export default function App() {
         ? matches
         : /upcoming|next|expected/i.test(q)
           ? soon
-          : /permanent|regular/i.test(q)
-            ? active.filter((j) => j.terms === "Regular")
-            : /open|apply/i.test(q)
-              ? hot
-              : active.filter((j) =>
-                  q.toLowerCase().includes(j.org.toLowerCase()),
-                );
+          : /general/i.test(q)
+            ? active.filter((j) => j.stream === "General")
+            : /permanent|regular/i.test(q)
+              ? active.filter((j) => j.terms === "Regular")
+              : /open|apply/i.test(q)
+                ? hot
+                : active.filter((j) =>
+                    q.toLowerCase().includes(j.org.toLowerCase()),
+                  );
       result(
         generated ||
           (found.length
@@ -1654,7 +1734,8 @@ export default function App() {
             )}
             {[
               "Open today",
-              "Upcoming IT roles",
+              "Upcoming banking roles",
+              "General roles",
               "Likely matches",
               "Regular roles",
             ].map((q) =>
@@ -1668,7 +1749,17 @@ export default function App() {
         ) : tab === 1 ? (
           <>
             {searchField()}
-            {stripe(["All", "Upcoming", "Updates", "Saved"], filter, choose)}
+            {stripe(
+              ["All", "General", "Upcoming", "Updates", "Saved"],
+              filter,
+              choose,
+            )}
+            {filter === "General" && (
+              <T style={{ ...body, marginBottom: 12 }}>
+                Check your graduate marks in Profile. Only likely matches have
+                passed the available checks. Planned roles await final criteria.
+              </T>
+            )}
             {more && (
               <V style={card}>
                 <T style={h}>More filters</T>
@@ -1690,7 +1781,9 @@ export default function App() {
             )}
             {(orgFilter !== "Any" ||
               term !== "Any type" ||
-              !["All", "Upcoming", "Updates", "Saved"].includes(filter)) &&
+              !["All", "General", "Upcoming", "Updates", "Saved"].includes(
+                filter,
+              )) &&
               button([filter, orgFilter, term].join(" · ") + " ×", () =>
                 browse("All"),
               )}

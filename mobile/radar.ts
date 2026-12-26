@@ -19,6 +19,10 @@ export const fmt = (s?: string) =>
       })
     : "Not confirmed";
 export type Role = {
+  stream?: "General" | "IT";
+  plannedMonth?: string;
+  minMarks?: number;
+  fallbackScore?: number;
   org: string;
   title: string;
   url: string;
@@ -84,6 +88,69 @@ export const so: Role = {
   selection: "Prelims, mains and interview",
   note: "Original 2026 registration window. Check IBPS for amendments and bank-wise vacancies.",
 };
+export const generalSEBI: Role = {
+  ...sebi,
+  stream: "General",
+  title: "Grade A · Assistant Manager, General",
+  posts: 125,
+  minMarks: 60,
+  fallbackScore: 6.75,
+  degree:
+    "Graduate degree of at least three years in any discipline with 60% aggregate for General/OBC/EWS. Alternative postgraduate and professional routes are listed in the notice.",
+  note: "General stream advance notice. Detailed advertisement expected 29 January 2027. Confirm the application window, reservation and multiple-stream rules before applying.",
+};
+export const generalRBI: Role = {
+  org: "RBI",
+  stream: "General",
+  title: "Grade A · General, 2026",
+  url: "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5241",
+  cut: "2026-12-01",
+  min: 21,
+  max: 28,
+  relax: 3,
+  start: "2026-12-04",
+  end: "2026-12-24",
+  exam: "2027-01-18",
+  posts: 40,
+  obc: 10,
+  terms: "Regular",
+  minMarks: 55,
+  fallbackScore: 6.25,
+  pay: "₹62,500 starting basic per month",
+  fee: "₹850 + 18% GST for General, OBC and EWS",
+  degree:
+    "Recognised graduate degree in any discipline, at least three years, with 55% aggregate for OBC or a pass in post-graduation. See the notice for alternatives.",
+  selection: "Online test and personal interaction",
+  note: "Registration closed at 6 pm IST on 24 December 2026. The January test is for existing applicants only. Age 21 to under 28 before applicable relaxations.",
+};
+const rbiCalendar =
+  "https://opportunities.rbi.org.in/downloads/Class_I_(Officers)_Annual_Recruitment_Calendar_2027.pdf";
+export const plannedRoles: Role[] = [
+  {
+    org: "RBI",
+    stream: "General",
+    title: "Grade B · General, 2027",
+    plannedMonth: "2027-02",
+    url: rbiCalendar,
+    note: "Indicative notification in February. Phase I in April and Phase II in May or June. Wait for the 2027 notice to confirm eligibility.",
+  },
+  {
+    org: "RBI",
+    stream: "General",
+    title: "Grade A · General, 2027",
+    plannedMonth: "2027-07",
+    url: rbiCalendar,
+    note: "Indicative notification in July and single-phase exam in September. No exact date or 2027 eligibility rules yet.",
+  },
+];
+export const monthLabel = (j: Role) =>
+  j.plannedMonth
+    ? new Date(j.plannedMonth + "-01").toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : "";
 export const cycles: Role[] = [
   sebi,
   so,
@@ -95,6 +162,9 @@ export const cycles: Role[] = [
     until: "2027-08-31",
     note: "Watch July–August 2027. Registration started in August 2024, July 2025 and July 2026. This is a planning estimate only. See Prepare for sources.",
   },
+  generalSEBI,
+  generalRBI,
+  ...plannedRoles,
 ];
 export const watches = Object.entries(portals).map(([org, url]): Role => ({
   org,
@@ -119,9 +189,19 @@ export const watches = Object.entries(portals).map(([org, url]): Role => ({
   note: "Watch target only. Check the recruitment portal for a current advertisement.",
 }));
 export const key = (r: Role) =>
-  r.watch ? "watch:" + r.org : r.estimate ? "forecast:" + r.org : r.url;
+  r.watch
+    ? "watch:" + r.org
+    : r.estimate
+      ? "forecast:" + r.org
+      : r.plannedMonth
+        ? "rbi-calendar:" + r.plannedMonth
+        : r.stream === "General"
+          ? r.url + "#general"
+          : r.url;
 export function status(j: Role, d: string) {
   if (j.watch) return "Watch";
+  if (j.plannedMonth)
+    return d.slice(0, 7) > j.plannedMonth ? "Check update" : "Planned";
   if (j.estimate) return j.until && d > j.until ? "Past" : "Expected";
   if (j.end && j.start && iso(j.start) && iso(j.end) && j.start <= j.end)
     return d > j.end
@@ -135,12 +215,17 @@ export function status(j: Role, d: string) {
   return "Update";
 }
 export function roles(feed: Feed) {
-  const fresh = feed.jobs.filter((j) => j.url !== sebi.url || j.start);
+  const fresh = feed.jobs.filter(
+    (j) => j.url !== generalRBI.url && (j.url !== sebi.url || j.start),
+  );
   const base = [
-    ...cycles.filter((c) => !fresh.some((j) => j.url === key(c))),
+    ...cycles.filter((c) => !fresh.some((j) => key(j) === key(c))),
     ...watches,
   ];
-  return [...base, ...fresh.filter((j) => !base.some((b) => key(b) === j.url))];
+  return [
+    ...base,
+    ...fresh.filter((j) => !base.some((b) => key(b) === key(j))),
+  ];
 }
 export type Profile = {
   name: string;
@@ -150,10 +235,12 @@ export type Profile = {
   grad: string;
   joined: string;
   score: string;
+  percent?: string;
+  fallback?: boolean;
 };
 export function report(j: Role, p: Profile) {
   const checks: string[] = [];
-  if (!j.cut || !j.max || ![sebi.url, so.url].includes(j.url))
+  if (!j.cut || !j.max || ![sebi.url, so.url, generalRBI.url].includes(j.url))
     return {
       label: "Review notice",
       checks: ["No verified eligibility rules for this listing."],
@@ -167,7 +254,12 @@ export function report(j: Role, p: Profile) {
       Number(p.dob.slice(5) > j.cut.slice(5));
     const plus = p.category === "OBC-NCL" ? j.relax || 0 : 0;
     // The notices specify inclusive dates of birth, even for two people aged 30.
-    const earliest = j.url === so.url ? String(1996 - plus) + "-07-02" : "1997-01-01";
+    const earliest =
+      j.url === generalRBI.url
+        ? String(1998 - plus) + "-12-02"
+        : j.url === so.url
+          ? String(1996 - plus) + "-07-02"
+          : "1997-01-01";
     const mark =
       age < (j.min || 0)
         ? "×"
@@ -194,6 +286,28 @@ export function report(j: Role, p: Profile) {
       ? "✓ Degree completed by cutoff · " + p.degree
       : "? Check degree and graduation date",
   );
+  if (j.stream === "General" && j.minMarks && j.fallbackScore) {
+    const known = ["General", "OBC-NCL", "EWS"].includes(p.category);
+    const pct = Number(p.percent),
+      score = Number(p.score);
+    const meets =
+      pct > 0 && pct <= 100
+        ? pct >= j.minMarks
+        : p.fallback && score > 0 && score <= 10
+          ? score >= j.fallbackScore
+          : undefined;
+    checks.push(
+      (known && meets ? "✓" : "?") +
+        " Graduate route · " +
+        j.minMarks +
+        "% aggregate for General/OBC/EWS. " +
+        (meets === undefined
+          ? "Enter university percentage or confirm no conversion rule."
+          : meets
+            ? "Check supporting records."
+            : "Review alternate qualifications and concessions."),
+    );
+  }
   if (j.months) {
     const from = [p.joined, p.grad].sort()[1];
     const months =
@@ -211,7 +325,7 @@ export function report(j: Role, p: Profile) {
         j.months +
         " required",
     );
-  } else checks.push("No experience minimum listed for this IT post.");
+  } else checks.push("No experience minimum listed for this post.");
   return {
     checks,
     label: checks.some((s) => s.startsWith("×"))
