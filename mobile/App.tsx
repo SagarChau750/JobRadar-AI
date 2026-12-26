@@ -1,3 +1,4 @@
+import { guide, explain, dateLine } from "./assistant";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path, G } from "react-native-svg";
 import React, { useEffect, useState } from "react";
@@ -83,6 +84,10 @@ export default function App() {
     [offline, fail] = useState(false),
     [month, move] = useState(day.slice(0, 7)),
     [question, questionSet] = useState(""),
+    [asked, setAsked] = useState(""),
+    [context, setContext] = useState(""),
+    [prior, setPrior] = useState(""),
+    [limit, setLimit] = useState(4),
     [answer, result] = useState(""),
     [token, secret] = useState(""),
     [ai, allow] = useState(false),
@@ -149,7 +154,9 @@ export default function App() {
   const list = roles(p.feed),
     active = list.filter(
       (j) =>
-        !["Past", "Watch", "Update", "Check update"].includes(status(j, day)),
+        !["Past", "Watch", "Update", "Check update", "Reported"].includes(
+          status(j, day),
+        ),
     ),
     hot = active.filter((j) =>
       ["Closing soon", "Open"].includes(status(j, day)),
@@ -158,10 +165,12 @@ export default function App() {
     closing = hot.filter((j) => status(j, day) === "Closing soon"),
     matches = active.filter((j) => report(j, p).label === "Likely match"),
     news = list.filter((j) =>
-      ["Update", "Check update"].includes(status(j, day)),
+      ["Update", "Check update", "Reported"].includes(status(j, day)),
     ),
     allDates = events(list).filter(
-      (e) => e.label !== "Exam" || stateForExam(e.j),
+      (e) =>
+        (!e.j.secondary || saved(e.j)) &&
+        (e.label !== "Exam" || stateForExam(e.j)),
     );
   function stateForExam(j: Role) {
     return !!stage(j) || saved(j) || status(j, day) !== "Past";
@@ -382,10 +391,7 @@ export default function App() {
           <V style={row}>
             <T style={{ ...small, flex: 1 }}>
               {[
-                j.posts
-                  ? j.posts +
-                    (j.stream === "General" ? " general posts" : " IT posts")
-                  : "",
+                j.posts ? j.posts + " posts" : "",
                 j.terms,
                 j.cut ? report(j, p).label : "",
                 stage(j),
@@ -406,6 +412,7 @@ export default function App() {
   );
   const filters: Record<string, Role[]> = {
     All: [...hot, ...soon, ...news],
+    SBI: list.filter((j) => j.org === "SBI" && !j.watch),
     General: [
       ...hot,
       ...soon,
@@ -815,6 +822,18 @@ export default function App() {
             },
           )}
         </V>
+        {band("SBI recruitment", "See all", () => browse("SBI"))}
+        <V style={inset}>
+          {item(
+            "Check my SBI eligibility",
+            "Compare experience, age and degree",
+            <Icon name="business-outline" color={blue} size={20} />,
+            () => {
+              show(true);
+              chat("SBI eligibility");
+            },
+          )}
+        </V>
         {band("Source checks", coverage ? "Hide" : "All portals", () =>
           coverageSet(!coverage),
         )}
@@ -853,10 +872,7 @@ export default function App() {
     const r = report(j, p),
       entry = record(j);
     const info = [
-      [
-        j.stream === "General" ? "General stream vacancies" : "IT vacancies",
-        j.posts?.toString(),
-      ],
+      ["Vacancies", j.posts?.toString()],
       ["OBC vacancies", j.obc?.toString()],
       ["Employment", j.terms],
       ["Pay", j.pay],
@@ -894,12 +910,22 @@ export default function App() {
             <T style={tag}>{days(j.end, day)} days until deadline</T>
           )}
           {button(
-            j.watch || j.estimate
-              ? "Official recruitment portal ↗"
-              : "Official notice ↗",
+            j.secondary
+              ? "Check SBI listing ↗"
+              : j.watch || j.estimate
+                ? "Official recruitment portal ↗"
+                : "Official notice ↗",
             () => open(j.url),
             true,
           )}
+          {j.ref && <T style={tag}>{j.ref}</T>}
+          {j.secondary && (
+            <T style={body}>
+              Secondary report · confirm on SBI Careers before acting. The
+              official link may be unavailable.
+            </T>
+          )}
+          {j.refs?.map(([label, url]) => button(label + " ↗", () => open(url)))}
           {j.apply &&
             hot.includes(j) &&
             button("Apply on official site ↗", () => open(j.apply!), true)}
@@ -1081,7 +1107,7 @@ export default function App() {
     const shown = future.filter(
       (e) =>
         agenda === "All dates" ||
-        (agenda === "Official only" && !e.j.estimate) ||
+        (agenda === "Official only" && !e.j.estimate && !e.j.secondary) ||
         (agenda === "Reminders" && p.enabled && follows(e.j)),
     );
     return (
@@ -1113,7 +1139,11 @@ export default function App() {
             )}
             <V style={card}>
               <T style={tag}>
-                {e.j.estimate ? "HISTORICAL ESTIMATE" : "OFFICIAL DATE"}
+                {e.j.secondary
+                  ? "REPORTED DATE"
+                  : e.j.estimate
+                    ? "HISTORICAL ESTIMATE"
+                    : "OFFICIAL DATE"}
               </T>
               {dateTile(e)}
               <T style={body}>
@@ -1570,50 +1600,207 @@ export default function App() {
     );
   }
   async function chat(q: string) {
-    if (!q.trim()) return;
-    questionSet(q);
+    if (!q.trim() || thinking) return;
+    const a = guide(q, list, p, day, context);
+    setPrior(context);
+    setContext(a.scoped);
+    setAsked(q.trim());
+    questionSet("");
+    setLimit(4);
+    result("");
+    if (!ai || a.supported) return;
     think(true);
     try {
-      const generated = ai ? await ask(q, list) : "";
-      const found = /eligible|match/i.test(q)
-        ? matches
-        : /upcoming|next|expected/i.test(q)
-          ? soon
-          : /general/i.test(q)
-            ? active.filter((j) => j.stream === "General")
-            : /permanent|regular/i.test(q)
-              ? active.filter((j) => j.terms === "Regular")
-              : /open|apply/i.test(q)
-                ? hot
-                : active.filter((j) =>
-                    q.toLowerCase().includes(j.org.toLowerCase()),
-                  );
+      const generated = await ask(q, list);
       result(
-        generated ||
-          (found.length
-            ? found
-                .map(
-                  (j) =>
-                    j.org +
-                    " · " +
-                    j.title +
-                    " · " +
-                    state(j) +
-                    "\n" +
-                    j.note +
-                    "\n" +
-                    j.url,
-                )
-                .join("\n\n")
-            : "No verified match in the current feed. Check portal coverage on Home, or use the quick questions below."),
+        generated
+          .replace(/https?:[^ ]+/g, "")
+          .replace(/[*#]/g, "")
+          .slice(0, 700),
       );
     } catch {
-      result(
-        "Gemini unavailable. Check your personal key or switch to local mode in Profile.",
-      );
+      result("Gemini could not answer. Try one of the local searches below.");
     } finally {
       think(false);
     }
+  }
+  function assistant() {
+    const a = guide(asked, list, p, day, prior);
+    return (
+      <>
+        <V style={card}>
+          <V style={row}>
+            <Icon name="sparkles" color={blue} size={21} />
+            <T style={{ ...tag, flex: 1 }}>
+              {ai ? "Gemini + local matching" : "On-device matching"}
+            </T>
+            {!!asked && (
+              <P
+                hitSlop={8}
+                onPress={() => {
+                  setAsked("");
+                  setPrior("");
+                  setContext("");
+                  result("");
+                }}
+              >
+                <T style={tag}>New search</T>
+              </P>
+            )}
+          </V>
+          {!asked && (
+            <>
+              <T style={{ ...h, fontSize: 22 }}>
+                What would you like to check?
+              </T>
+              <T style={body}>
+                Compare roles, deadlines and requirements with your profile. You
+                can ask a follow-up about the same bank.
+              </T>
+            </>
+          )}
+          <V
+            style={{
+              ...row,
+              backgroundColor: bg,
+              borderRadius: 14,
+              paddingHorizontal: 10,
+            }}
+          >
+            <TextInput
+              multiline={false}
+              accessibilityLabel="Ask about recruitment"
+              style={{ flex: 1, fontSize: 15, color: ink, minHeight: 50 }}
+              placeholderTextColor={muted}
+              placeholder={
+                context
+                  ? "Ask about " + context + "…"
+                  : "Can I apply for SBI PO?"
+              }
+              value={question}
+              onChangeText={questionSet}
+              onSubmitEditing={() => chat(question)}
+              returnKeyType="send"
+            />
+            <P
+              disabled={thinking}
+              accessibilityLabel="Send question"
+              onPress={() => chat(question)}
+              style={{ padding: 10, borderRadius: 14, backgroundColor: navy }}
+            >
+              <Icon name="arrow-up" color="white" size={20} />
+            </P>
+          </V>
+          <V style={wrap}>
+            {[
+              "SBI eligibility",
+              "Upcoming roles",
+              "Open today",
+              "My matches",
+            ].map((q) => button(q, () => chat(q), q === asked))}
+          </V>
+        </V>
+        {!!asked && (
+          <>
+            <V style={{ ...card, backgroundColor: navy, borderWidth: 0 }}>
+              <T style={{ ...tag, color: mint }}>{asked}</T>
+              {thinking ? (
+                <ActivityIndicator color={mint} />
+              ) : (
+                <T
+                  style={{
+                    ...body,
+                    color: "white",
+                    fontSize: 16,
+                    lineHeight: 24,
+                  }}
+                >
+                  {answer || a.summary}
+                </T>
+              )}
+              {!!a.scoped && (
+                <T style={{ ...small, color: "#c5dcff" }}>
+                  {a.scoped} · {p.feed.sources[a.scoped] || "Cached records"}
+                </T>
+              )}
+              <T style={{ ...small, color: "#c5dcff" }}>
+                {offline ? "Offline · " : ""}
+                {p.feed.checked || "Bundled records"}
+              </T>
+            </V>
+            {(!p.dob || !p.grad) &&
+              button("Complete my eligibility profile", () => {
+                editing(true);
+                navigate(4);
+              })}
+            {a.jobs.slice(0, limit).map((j) => {
+              const match = report(j, p);
+              return (
+                <V key={key(j)} style={{ ...card, marginTop: 6 }}>
+                  <V style={row}>
+                    <T style={{ ...tag, flex: 1 }}>
+                      {j.org} · {j.stream || j.kind || "Notice"}
+                    </T>
+                    {badge(j)}
+                  </V>
+                  <T style={h}>{j.title}</T>
+                  <T style={tag}>{dateLine(j, day)}</T>
+                  {!!a.property && (
+                    <T style={body}>
+                      {j[a.property] || "Not specified in the available data"}
+                    </T>
+                  )}
+                  <T style={{ ...body, color: ink }}>
+                    {state(j) === "Past" ? "Past cycle · " : ""}
+                    {match.label}
+                  </T>
+                  <T style={body}>{explain(j, p)}</T>
+                  {j.secondary && (
+                    <T style={small}>Secondary sources · verify with SBI</T>
+                  )}
+                  <V style={wrap}>
+                    {button("Details & sources", () => detail(j), true)}
+                    {button(saved(j) ? "Saved ✓" : "Save", () =>
+                      toggle(key(j)),
+                    )}
+                  </V>
+                </V>
+              );
+            })}
+            {a.jobs.length > limit &&
+              button("Show " + (a.jobs.length - limit) + " more", () =>
+                setLimit(a.jobs.length),
+              )}
+            {!!a.scoped && (
+              <V style={{ ...wrap, marginTop: 10 }}>
+                {["Eligibility", "Salary", "Past roles"].map((q) =>
+                  button(a.scoped + " " + q, () => chat(a.scoped + " " + q)),
+                )}
+              </V>
+            )}
+          </>
+        )}
+        {!asked && (
+          <V style={inset}>
+            {[
+              "SBI data scientist",
+              "RBI Grade A",
+              "SEBI IT eligibility",
+              "Upcoming general roles",
+            ].map((q) => (
+              <V key={q}>
+                {item(
+                  q,
+                  "",
+                  <Icon name="search" color={blue} size={18} />,
+                  () => chat(q),
+                )}
+              </V>
+            ))}
+          </V>
+        )}
+      </>
+    );
   }
   const screen = job
     ? "Role details"
@@ -1712,47 +1899,30 @@ export default function App() {
         {job ? (
           view(job)
         ) : bot ? (
-          <V style={card}>
-            <T style={h}>{ai ? "Gemini · public records" : "Local guide"}</T>
-            <T style={body}>
-              {ai
-                ? "Keep personal details out of questions. Verify answers at the source."
-                : "Use a quick question or enter an organisation name. Enable optional Gemini in Profile for free-form questions."}
-            </T>
-            {field("Question", question, questionSet, "What is upcoming?")}
-            {button(
-              thinking ? "Checking…" : "Ask",
-              () => {
-                if (!thinking) chat(question);
-              },
-              true,
-            )}
-            {answer && (
-              <T selectable style={body}>
-                {answer}
-              </T>
-            )}
-            {[
-              "Open today",
-              "Upcoming banking roles",
-              "General roles",
-              "Likely matches",
-              "Regular roles",
-            ].map((q) =>
-              button(q, () => {
-                if (!thinking) chat(q);
-              }),
-            )}
-          </V>
+          assistant()
         ) : tab === 0 ? (
           home()
         ) : tab === 1 ? (
           <>
             {searchField()}
             {stripe(
-              ["All", "General", "Upcoming", "Updates", "Saved"],
+              ["All", "SBI", "General", "Upcoming", "Updates", "Saved"],
               filter,
               choose,
+            )}
+            {filter === "SBI" && (
+              <V style={card}>
+                <T style={tag}>{p.feed.sources.SBI || "SBI records"}</T>
+                <T style={body}>
+                  Reported dates come from secondary sources. Check the
+                  advertisement number with SBI. Past cycles are for planning
+                  only.
+                </T>
+                {button("Match SBI roles to my profile", () => {
+                  show(true);
+                  chat("SBI eligibility");
+                })}
+              </V>
             )}
             {filter === "General" && (
               <T style={{ ...body, marginBottom: 12 }}>
@@ -1781,9 +1951,14 @@ export default function App() {
             )}
             {(orgFilter !== "Any" ||
               term !== "Any type" ||
-              !["All", "General", "Upcoming", "Updates", "Saved"].includes(
-                filter,
-              )) &&
+              ![
+                "All",
+                "SBI",
+                "General",
+                "Upcoming",
+                "Updates",
+                "Saved",
+              ].includes(filter)) &&
               button([filter, orgFilter, term].join(" · ") + " ×", () =>
                 browse("All"),
               )}

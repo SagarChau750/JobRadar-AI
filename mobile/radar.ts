@@ -1,5 +1,7 @@
 import sources from "./sources.json";
 import seed from "./seed.json";
+import bankRecords from "./sbi.json";
+export const sbiRecords = bankRecords as Role[];
 export const portals: Record<string, string> = sources;
 export const nowDay = () =>
   new Date(Date.now() + 19800000).toISOString().slice(0, 10);
@@ -19,7 +21,11 @@ export const fmt = (s?: string) =>
       })
     : "Not confirmed";
 export type Role = {
-  stream?: "General" | "IT";
+  stream?: "General" | "IT" | "Specialist";
+  ref?: string;
+  secondary?: boolean;
+  refs?: string[][];
+  degreeDate?: string;
   plannedMonth?: string;
   minMarks?: number;
   fallbackScore?: number;
@@ -199,6 +205,7 @@ export const key = (r: Role) =>
           ? r.url + "#general"
           : r.url;
 export function status(j: Role, d: string) {
+  if (j.secondary) return j.end && j.end < d ? "Past" : "Reported";
   if (j.watch) return "Watch";
   if (j.plannedMonth)
     return d.slice(0, 7) > j.plannedMonth ? "Check update" : "Planned";
@@ -215,12 +222,17 @@ export function status(j: Role, d: string) {
   return "Update";
 }
 export function roles(feed: Feed) {
+  const reviewed = sbiRecords.map((j) => ({ ...j, kind: "SBI notice" }));
   const fresh = feed.jobs.filter(
-    (j) => j.url !== generalRBI.url && (j.url !== sebi.url || j.start),
+    (j) =>
+      j.url !== generalRBI.url &&
+      (j.url !== sebi.url || j.start) &&
+      !reviewed.some((r) => r.url === j.url || (r.ref && j.ref === r.ref)),
   );
   const base = [
     ...cycles.filter((c) => !fresh.some((j) => key(j) === key(c))),
     ...watches,
+    ...reviewed,
   ];
   return [
     ...base,
@@ -240,7 +252,12 @@ export type Profile = {
 };
 export function report(j: Role, p: Profile) {
   const checks: string[] = [];
-  if (!j.cut || !j.max || ![sebi.url, so.url, generalRBI.url].includes(j.url))
+  const bank = sbiRecords.find((r) => r.ref === j.ref && r.url === j.url);
+  if (
+    !j.cut ||
+    !j.max ||
+    (!bank && ![sebi.url, so.url, generalRBI.url].includes(j.url))
+  )
     return {
       label: "Review notice",
       checks: ["No verified eligibility rules for this listing."],
@@ -254,8 +271,14 @@ export function report(j: Role, p: Profile) {
       Number(p.dob.slice(5) > j.cut.slice(5));
     const plus = p.category === "OBC-NCL" ? j.relax || 0 : 0;
     // The notices specify inclusive dates of birth, even for two people aged 30.
-    const earliest =
-      j.url === generalRBI.url
+    const earliest = bank
+      ? String(Number(j.cut.slice(0, 4)) - j.max - plus) +
+        (j.cut.endsWith("04-01")
+          ? "-04-02"
+          : j.cut.endsWith("10-31")
+            ? "-11-01"
+            : "-12-01")
+      : j.url === generalRBI.url
         ? String(1998 - plus) + "-12-02"
         : j.url === so.url
           ? String(1996 - plus) + "-07-02"
@@ -279,13 +302,22 @@ export function report(j: Role, p: Profile) {
         (plus ? " with OBC-NCL proof" : ""),
     );
   }
-  checks.push(
-    ["B.Tech CSE", "B.Tech IT"].includes(p.degree) &&
-      iso(p.grad) &&
-      p.grad <= j.cut
-      ? "✓ Degree completed by cutoff · " + p.degree
-      : "? Check degree and graduation date",
-  );
+  if (bank?.ref?.endsWith("/37")) {
+    checks.push(
+      "? Postgraduate qualification with 60% required. A B.Tech alone is insufficient.",
+    );
+  } else
+    checks.push(
+      ["B.Tech CSE", "B.Tech IT"].includes(p.degree) &&
+        iso(p.grad) &&
+        p.grad <= (j.degreeDate || j.cut)
+        ? "✓ Degree completed by cutoff · " + p.degree
+        : "? Check degree and graduation date",
+    );
+  if (bank?.ref?.endsWith("/17"))
+    checks.push("? Verify state and local-language proficiency");
+  if (bank?.stream === "IT")
+    checks.push("? Confirm specialist work and qualification requirements");
   if (j.stream === "General" && j.minMarks && j.fallbackScore) {
     const known = ["General", "OBC-NCL", "EWS"].includes(p.category);
     const pct = Number(p.percent),
