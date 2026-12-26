@@ -23,6 +23,7 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: node --test radar.test.cjs
       - run: npx expo prebuild --platform android --no-install
       - run: cd android && chmod +x gradlew && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2
         env:

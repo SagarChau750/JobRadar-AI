@@ -3,5 +3,16 @@
  "IBPS":"https://www.ibps.in/",
  "SBI":"https://sbi.bank.in/web/careers/current-openings",
  "SIDBI":"https://www.sidbi.in/en/careers",
- "RBI":"https://opportunities.rbi.org.in/Scripts/Vacancies.aspx"
+ "RBI":"https://opportunities.rbi.org.in/Scripts/Vacancies.aspx",
+ "NABARD":"https://www.nabard.org/careers-notices1.aspx?cid=693&id=26",
+ "PFRDA":"https://www.pfrda.org.in/en/web/pfrda/get-to-know/careers",
+ "IRDAI":"https://irdai.gov.in/careers",
+ "BOB":"https://bankofbaroda.bank.in/career/current-opportunities",
+ "BOI":"https://bankofindia.bank.in/career",
+ "PNB":"https://pnb.bank.in/recruitments.aspx",
+ "Union Bank":"https://www.unionbankofindia.bank.in/en/common/recruitment",
+ "Canara":"https://www.canarabank.bank.in/pages/recruitment",
+ "Indian Bank":"https://indianbank.bank.in/en/career/",
+ "EXIM":"https://www.eximbankindia.in/careers",
+ "IFSCA":"https://www.ifsca.gov.in/Career"
 }
