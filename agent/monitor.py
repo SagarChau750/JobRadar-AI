@@ -24,7 +24,7 @@ updates = [
     ('Extension',r'extension|extended|extend the last'),
     ('Amendment',r'corrigendum|addendum|revis(ed|ion)'),
     ('Admit card',r'admit card|call letter'),
-    ('Result',r'result|short[- ]?list|score card|selected|allotment|marks obtained'),
+    ('Result',r'result|short[- ]?list|score card|selected|allotment|allotted|reserve list|marks obtained'),
     ('Exam schedule',r'exam date|schedule|examination date'),
 ]
 

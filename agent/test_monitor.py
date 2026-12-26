@@ -12,6 +12,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(rows),2)
         self.assertEqual(classify(rows[0][1]),'Amendment')
         self.assertEqual(classify('Updated Vacancies for CRP-CSA-XVI'),'Amendment')
+        self.assertEqual(classify('List of candidates allotted to the Bank for Customer Service Associates'),'Result')
 
     def test_intervals(self):
         self.assertEqual(window('Online registration: 01.07.2027 to 22.07.2027'),
