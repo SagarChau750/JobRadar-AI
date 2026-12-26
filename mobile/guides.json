@@ -1,0 +1,195 @@
+[
+  [
+    "SEBI",
+    "Grade A · IT",
+    "2024",
+    "https://www.sebi.gov.in/sebi_data/careerfiles/jun-2024/1718044637098.pdf#page=24",
+    "Phase II, Paper 2 gave data structures and algorithms a combined indicative weight of 70%. Spend 7 of every 10 coding drills there. Keep two for OOP and one for strings. Check the new advertisement before locking in this split.",
+    [
+      [
+        "Data structures",
+        40
+      ],
+      [
+        "Algorithms",
+        30
+      ],
+      [
+        "OOP",
+        20
+      ],
+      [
+        "Strings",
+        10
+      ]
+    ],
+    [
+      [
+        "Databases & SQL",
+        "Model entities and keys. Normalize to 3NF and BCNF. Practise joins, aggregates, subqueries and window functions. Trace isolation anomalies, locks, indexes and recovery."
+      ],
+      [
+        "Networks & security",
+        "Map OSI to TCP/IP. Calculate CIDR ranges. Trace DNS, HTTP, TLS and routing. Review authentication, access control, firewalls and backups."
+      ],
+      [
+        "Systems & software",
+        "Compare scheduling algorithms and page replacement. Trace semaphores, deadlocks and virtual memory. Review SDLC, testing levels, Git and release practices."
+      ],
+      [
+        "Programming & algorithms",
+        "Trace arrays, queues, lists, trees, heaps, hashing, graphs and JSON. Compare sorting and searching costs. Practise recursion, greedy, DP, backtracking, regex, string search and all four OOP pillars."
+      ],
+      [
+        "Data & scripting",
+        "Clean CSV files, transform data with Python, practise loops, functions and dictionaries. Review warehousing, ETL and analytics."
+      ],
+      [
+        "Reasoning",
+        "Timed seating puzzles, directions, blood relations, syllogisms, inequalities and coded sequences. Draw constraints before testing options."
+      ],
+      [
+        "Quantitative aptitude",
+        "Ratios, percentages, averages, interest, time and work, speed, series and approximation. Interpret tables, charts and caselets under time pressure."
+      ],
+      [
+        "Language",
+        "Comprehension, inference, sentence ordering, cloze passages, grammar and vocabulary. Log mistakes by type."
+      ],
+      [
+        "Financial awareness",
+        "Review RBI policy, payments, inclusion, banking terminology, SEBI regulations, market instruments and current events. Summarise each update in one sentence."
+      ],
+      [
+        "Descriptive English",
+        "Write a précis and a short essay on a financial or technology topic. Review clarity and word limits."
+      ]
+    ]
+  ],
+  [
+    "IBPS SO",
+    "IT Officer · Scale I",
+    "2026",
+    "https://ibps.in/wp-content/uploads/Detailed-Notification-CRP-SPL-XVI_Final_V1_30.06.2026.pdf#page=14",
+    "Mains had 150 questions in 125 minutes. Professional knowledge supplied all merit marks for this stage. Practise 50 IT questions in 40 minutes. The other sections were qualifying, so test each separately too.",
+    [
+      [
+        "IT · 40 min",
+        100
+      ],
+      [
+        "Reasoning · 35 min",
+        40
+      ],
+      [
+        "English · 25 min",
+        30
+      ],
+      [
+        "Quant · 25 min",
+        30
+      ]
+    ],
+    [
+      [
+        "Databases & SQL",
+        "Model entities and keys. Normalize to 3NF and BCNF. Practise joins, aggregates, subqueries and window functions. Trace isolation anomalies, locks, indexes and recovery."
+      ],
+      [
+        "Networks & security",
+        "Map OSI to TCP/IP. Calculate CIDR ranges. Trace DNS, HTTP, TLS and routing. Review authentication, access control, firewalls and backups."
+      ],
+      [
+        "Systems & software",
+        "Compare scheduling algorithms and page replacement. Trace semaphores, deadlocks and virtual memory. Review SDLC, testing levels, Git and release practices."
+      ],
+      [
+        "Programming & algorithms",
+        "Trace arrays, queues, lists, trees, heaps, hashing, graphs and JSON. Compare sorting and searching costs. Practise recursion, greedy, DP, backtracking, regex, string search and all four OOP pillars."
+      ],
+      [
+        "Reasoning",
+        "Timed seating puzzles, directions, blood relations, syllogisms, inequalities and coded sequences. Draw constraints before testing options."
+      ],
+      [
+        "Quantitative aptitude",
+        "Ratios, percentages, averages, interest, time and work, speed, series and approximation. Interpret tables, charts and caselets under time pressure."
+      ],
+      [
+        "Language",
+        "Comprehension, inference, sentence ordering, cloze passages, grammar and vocabulary. Log mistakes by type."
+      ]
+    ]
+  ],
+  [
+    "IBPS RRB",
+    "IT Officer · Scale II",
+    "2025",
+    "https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD-27.09.25.pdf",
+    "The single specialist exam had 240 questions in 150 minutes. Finance and computer knowledge each allowed only 15 minutes for 40 questions, about 23 seconds each. Practise short recall rounds. Choose English or Hindi for language.",
+    [
+      [
+        "IT",
+        40
+      ],
+      [
+        "Reasoning",
+        40
+      ],
+      [
+        "Finance",
+        40
+      ],
+      [
+        "Quant & DI",
+        40
+      ],
+      [
+        "Language",
+        20
+      ],
+      [
+        "Computer knowledge",
+        20
+      ]
+    ],
+    [
+      [
+        "Databases & SQL",
+        "Model entities and keys. Normalize to 3NF and BCNF. Practise joins, aggregates, subqueries and window functions. Trace isolation anomalies, locks, indexes and recovery."
+      ],
+      [
+        "Networks & security",
+        "Map OSI to TCP/IP. Calculate CIDR ranges. Trace DNS, HTTP, TLS and routing. Review authentication, access control, firewalls and backups."
+      ],
+      [
+        "Systems & software",
+        "Compare scheduling algorithms and page replacement. Trace semaphores, deadlocks and virtual memory. Review SDLC, testing levels, Git and release practices."
+      ],
+      [
+        "Programming & algorithms",
+        "Trace arrays, queues, lists, trees, heaps, hashing, graphs and JSON. Compare sorting and searching costs. Practise recursion, greedy, DP, backtracking, regex, string search and all four OOP pillars."
+      ],
+      [
+        "Reasoning",
+        "Timed seating puzzles, directions, blood relations, syllogisms, inequalities and coded sequences. Draw constraints before testing options."
+      ],
+      [
+        "Quantitative aptitude",
+        "Ratios, percentages, averages, interest, time and work, speed, series and approximation. Interpret tables, charts and caselets under time pressure."
+      ],
+      [
+        "Language",
+        "Comprehension, inference, sentence ordering, cloze passages, grammar and vocabulary. Log mistakes by type."
+      ],
+      [
+        "Financial awareness",
+        "Review RBI policy, payments, inclusion, banking terminology, SEBI regulations, market instruments and current events. Summarise each update in one sentence."
+      ],
+      [
+        "Computer knowledge",
+        "Review hardware, storage units, operating system utilities, keyboard shortcuts, spreadsheets, email and web basics."
+      ]
+    ]
+  ]
+]

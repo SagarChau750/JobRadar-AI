@@ -1,0 +1,1 @@
+{"expo":{"name":"JobRadar AI","slug":"jobradar-ai","version":"1.0.0","orientation":"portrait","plugins":["expo-notifications"],"android":{"package":"in.jobradar.itprep","permissions":["POST_NOTIFICATIONS"]}}}
