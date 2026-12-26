@@ -1,5 +1,5 @@
 {
-  "checked": "26 Dec 2026 14:15 IST",
+  "checked": "26 Dec 2026 23:21 IST",
   "sources": {
     "SEBI": "1 notice",
     "IBPS": "4 notices",
@@ -166,8 +166,5 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": [
-    "https://sbi.bank.in/documents/77530/57941334/FINAL++ADVT+SCO+35++%281%29.pdf/7d8f73bd-bdec-6ff8-e50d-9dfea328a33e?t=1796884969238",
-    "https://sbi.bank.in/documents/77530/57941334/22122026_DRAFT+ADVT+_SCO+_37.pdf/56b7f3dc-3371-9845-cd5b-1315ed4ba13b?t=1797933817281"
-  ]
+  "changes": []
 }
