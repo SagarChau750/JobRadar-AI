@@ -33,7 +33,7 @@ if all(env(k) for k in ['SMTP_USER','SMTP_PASS','MAIL_TO']):
         mail['From'], mail['To'], mail['Subject'] = env('SMTP_USER'), env('MAIL_TO'), 'JobRadar daily IT brief'
         mail.set_content(body)
         with smtplib.SMTP_SSL('smtp.gmail.com',465,context=ssl.create_default_context(),timeout=25) as server:
-            server.login(env('SMTP_USER'),env('SMTP_PASS'))
+            server.login(env('SMTP_USER').strip(), ''.join(env('SMTP_PASS').split()))
             server.send_message(mail)
     except (OSError, smtplib.SMTPException):
         failed.append('Email')
