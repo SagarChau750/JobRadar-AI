@@ -1,4 +1,6 @@
-# JobRadar AI · Android V3.1
+# JobRadar AI · Android V3.2
+
+Jobs → SBI includes reviewed specialist and graduate recruitment cycles. Ask JobRadar can compare these with the private phone profile and show source cards. The scanner checks up to six candidate links each from Sarkari Postings and FreeJobAlert. A secondary match requires the same advertisement number, SBI document path and closing date. Reported leads are separate from verified openings. Coverage depends on page availability and formatting.
 
 A personal Android study planner and Indian public-sector IT recruitment monitor. No login, database or continuously running server. GitHub Actions scans public sites independently of the phone.
 

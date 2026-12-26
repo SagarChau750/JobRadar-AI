@@ -24,7 +24,8 @@ if instant:
 else:
     for role in feed['jobs']:
         if role.get('end') in {str(today+timedelta(days=n)) for n in (0,1,3,7)}:
-            body+=f"Due {role['end']} · {role['title']}\n{role['url']}\n"
+            label = 'Reported deadline · confirm with SBI' if role.get('secondary') else 'Due'
+            body+=f"{label} {role['end']} · {role['title']}\n{role['url']}\n"
 body += f'{len(recent)} recent notices. Verify dates and eligibility.\n'
 body += '\n'.join(f"{j['org']} · {j.get('kind', 'Notice')} · {j['title']}\n{j['url']}" for j in recent[:8])
 body = body[:3400]+'\nhttps://github.com/SagarChau750/JobRadar-AI/blob/main/data/jobs.json'

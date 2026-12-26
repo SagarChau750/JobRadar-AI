@@ -11,6 +11,7 @@ import pymupdf
 import requests
 from bs4 import BeautifulSoup
 from bank_portals import bank_listings, general
+from sbi_sources import reports
 
 sources = json.loads(Path('mobile/sources.json').read_text())
 path = Path('data/jobs.json')
@@ -148,7 +149,8 @@ def enrich(job,text):
 def scan():
     feed = json.loads(path.read_text(encoding='utf8'))
     previous = {(j['url'],j['title']) for j in feed['jobs']}
-    jobs = {j['url']: j for j in feed['jobs'] if not archived(j['url'])}
+    previous_reports = {j['ref']:j for j in feed['jobs'] if j.get('secondary')}
+    jobs = {j['url']: j for j in feed['jobs'] if not j.get('secondary') and not archived(j['url'])}
     for job in jobs.values():
         job['kind']=classify(job['title'])
     def portal(org):
@@ -227,6 +229,16 @@ def scan():
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(portal,sources))
+    try:
+        matched = reports(today)
+        feed['sources']['SBI'] += f' · {len(matched)} two-source matches'
+        official = {urlsplit(j['url']).path for j in jobs.values() if j['org']=='SBI'}
+        for job in matched:
+            if urlsplit(job['url']).path not in official:
+                job['seen'] = previous_reports.get(job['ref'], {}).get('seen', today)
+                jobs[job['url']] = job
+    except (ValueError, requests.RequestException):
+        feed['sources']['SBI'] += ' · secondary check unavailable'
     feed['sources']={org:feed['sources'][org] for org in sources}
     feed['jobs'] = sorted(jobs.values(), key=lambda j:j['seen'], reverse=True)
     feed['changes'] = [j['url'] for j in feed['jobs'] if (j['url'],j['title']) not in previous]
