@@ -20,7 +20,10 @@ notice = re.compile(r'recruit|officer|grade|vacanc|advertis|crp|manager|engineer
 
 def valid(url, org):
     host = urlsplit(url)
-    return host.scheme == 'https' and host.hostname == urlsplit(sources[org]).hostname
+    allowed = {urlsplit(sources[org]).hostname}
+    if org == 'IBPS':
+        allowed.add('ibps.in')
+    return host.scheme == 'https' and host.hostname in allowed and not host.username and host.port in (None,443)
 
 
 def download(url, org):
@@ -79,7 +82,15 @@ def scan():
     jobs = {j['url']: j for j in feed['jobs']}
     for org, base in sources.items():
         try:
-            html = download(base, org)
+            if org == 'SIDBI':
+                base = 'https://www.sidbi.in/en'
+            try:
+                html = download(base, org)
+            except requests.RequestException:
+                if org != 'IBPS':
+                    raise
+                base = 'https://ibps.in/'
+                html = download(base, org)
             items = dict(links(html, org, base))
             feed['sources'][org] = f'{len(items)} leads' if items else 'No matches · check manually'
             for url, title in list(items.items())[:20]:
