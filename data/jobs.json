@@ -1,18 +1,18 @@
 {
-  "checked": "26 Dec 2026 13:40 IST",
+  "checked": "26 Dec 2026 13:49 IST",
   "sources": {
     "SEBI": "1 notice",
-    "IBPS": "1 notice",
+    "IBPS": "4 notices",
     "SBI": "HTTP 404 · check manually",
     "SIDBI": "1 notice",
-    "RBI": "9 notices checked · 0 IT leads",
+    "RBI": "9 checked · 0 IT · 1 general",
     "NABARD": "Unavailable · check manually",
     "PFRDA": "No matches · check manually",
-    "IRDAI": "No matches · check manually",
+    "IRDAI": "Unavailable · check manually",
     "BOB": "Unavailable · check manually",
     "BOI": "Unavailable · check manually",
     "PNB": "Unavailable · check manually",
-    "Union Bank": "No matches · check manually",
+    "Union Bank": "3 notices",
     "Canara": "Unavailable · check manually",
     "Indian Bank": "No matches · check manually",
     "EXIM": "Unavailable · check manually",
@@ -34,7 +34,83 @@
       "url": "https://www.sidbi.in/en/careers/careerdetails/sidbi-invites-applications-for-recruitment-of-officers-in-grade-a-and-grade-b-general-and-specialist-stream-2026-27",
       "kind": "Recruitment notice",
       "seen": "2026-12-26",
-      "note": "Possible match · verify IT stream, experience and closing date.",
+      "stream": "General",
+      "note": "General recruitment · check degree, marks, age, language, experience and dates in the official notice.",
+      "parsed": true
+    },
+    {
+      "title": "Recruitment for the Post of Officers in Grade ‘A’ (Direct Recruit-DR) (On Probation-OP) (General) in Combined Seniority Group (CSG) Cadre - Panel Year (PY) - 2026 in Reserve Bank of India (RBI)",
+      "org": "RBI",
+      "url": "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5241",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "start": "2026-12-04",
+      "end": "2026-12-24",
+      "exam": "2027-01-18",
+      "posts": 40,
+      "obc": 10,
+      "note": "Closed on 24 December 2026 at 6 pm IST. Online exam for existing candidates only.",
+      "parsed": true
+    },
+    {
+      "title": "Corrigendum dated 24.12.2026 in connection with CRP-PO/MTs-XVI",
+      "org": "IBPS",
+      "url": "https://www.ibps.in/index.php/management-trainees-xvi/",
+      "kind": "Amendment",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "General recruitment · check degree, marks, age, language, experience and dates in the official notice.",
+      "parsed": false
+    },
+    {
+      "title": "Corrigendum dated 23.12.2026 in connection with CRP-CSA-XVI",
+      "org": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA_XVI_23.12.2026.pdf",
+      "kind": "Amendment",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "General recruitment · check degree, marks, age, language, experience and dates in the official notice.",
+      "parsed": false
+    },
+    {
+      "title": "Updated Vacancies as on 23.12.2026 for Common Recruitment Process for CRP-CSA-XVI",
+      "org": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
+      "kind": "Amendment",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "AI draft · verify in notice. The provided text exclusively contains state-wise banking vacancy data for a recruitment process (CRP-CSA-XVI). \n\n**Missing Details:** \nThe excerpt lacks all essential information, including:\n*   Role and stream details.\n*   Academic degree and minimum marks required.\n*   Age limits.\n*   OBC-NCL certification criteria.\n*   Prior work experience requirements.\n*   Language proficiency criteria.\n*   Application/Exam dates.\n\nThese details are not present in the provided document.",
+      "parsed": true
+    },
+    {
+      "title": "Click Here for the list of candidates allotted to the Bank for the post of Customer Service Associates under CRP XV 2026-27 Reserve list (Phase – II)",
+      "org": "Union Bank",
+      "url": "https://www.unionbankofindia.bank.in/pdf/list-of-candidates-allotted-underCRP-XV-Phase-2-reserve-list.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "General recruitment · check degree, marks, age, language, experience and dates in the official notice.",
+      "parsed": false
+    },
+    {
+      "title": "Click Here for the list of candidates allotted to the Bank for the post of Customer Service Associates under CRP XV 2026-27 Reserve list (Phase -1)",
+      "org": "Union Bank",
+      "url": "https://www.unionbankofindia.bank.in/pdf/list-of-candidates-allotted-under-crp-xv-reserve-list-phase-1.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "AI draft · verify in notice. This document details the document verification schedule for Customer Service Associates (CRP-XV 2026-27 Reserve List) on 07-07-2026 at various regional offices.\n\n**Missing details:** Stream, degree, qualifying marks, age cutoff, OBC-NCL status, experience, and language requirements are not specified in the provided text. The provided data is limited to candidate registration/roll numbers, verification dates, and reporting locations.",
+      "parsed": true
+    },
+    {
+      "title": "Click Here for the list of candidates allotted to the Bank for the post of Customer Service Associates under CRP XV 2026-27",
+      "org": "Union Bank",
+      "url": "https://www.unionbankofindia.bank.in/pdf/List-of-Candidates-allotted-under-CRP-XV.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
+      "stream": "General",
+      "note": "AI draft · verify in notice. This document lists candidates for Union Bank of India’s Customer Service Associate (CSA) document verification on May 5–6, 2026.\n\n**Missing details:** Stream, required degree, minimum marks, age cutoff, OBC-NCL criteria, experience requirements, and language proficiency criteria are all absent from the provided text. The document only confirms the role, verification dates, and reporting locations for specific candidates.",
       "parsed": true
     },
     {
@@ -46,5 +122,13 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": []
+  "changes": [
+    "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5241",
+    "https://www.ibps.in/index.php/management-trainees-xvi/",
+    "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA_XVI_23.12.2026.pdf",
+    "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
+    "https://www.unionbankofindia.bank.in/pdf/list-of-candidates-allotted-underCRP-XV-Phase-2-reserve-list.pdf",
+    "https://www.unionbankofindia.bank.in/pdf/list-of-candidates-allotted-under-crp-xv-reserve-list-phase-1.pdf",
+    "https://www.unionbankofindia.bank.in/pdf/List-of-Candidates-allotted-under-CRP-XV.pdf"
+  ]
 }
