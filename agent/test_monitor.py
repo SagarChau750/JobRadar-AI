@@ -1,8 +1,24 @@
 import unittest
-from monitor import links, now, sources, valid
+from monitor import links, now, sources, valid, window, enrich, classify
 
 
 class Tests(unittest.TestCase):
+    def test_intervals(self):
+        self.assertEqual(window('Online registration: 01.07.2027 to 22.07.2027'),
+                         {'start':'2027-07-01','end':'2027-07-22'})
+        self.assertEqual(window('Exam on 01.07.2027 to 22.07.2027'),{})
+        self.assertEqual(window('Apply online 31/02/2027 to 10/03/2027'),{})
+        self.assertEqual(window('Apply online 01/02/2027 to 05/02/2027 Apply online 01/03/2027 to 05/03/2027'),{})
+
+    def test_mixed_notice(self):
+        j={'title':'Recruitment of Officers','kind':'Recruitment notice'}
+        enrich(j,'Online registration: 01.07.2027 to 22.07.2027')
+        self.assertNotIn('end',j)
+        self.assertEqual(classify('IT officer admit card'),'Admit card')
+
+    def test_archive(self):
+        html='<a href="/2022.pdf">IT Officer Recruitment Corrigendum</a><a href="/pdf">List of IT officers with reporting date</a>'
+        self.assertFalse(list(links(html,'PNB',sources['PNB'])))
     def test_domains(self):
         self.assertFalse(valid('https://www.sebi.gov.in.example.com/test','SEBI'))
         self.assertFalse(valid('http://www.sebi.gov.in/test','SEBI'))
@@ -11,7 +27,9 @@ class Tests(unittest.TestCase):
         html = f"""<a href="/a">Officer Grade A Information Technology 2017</a>
         <a href="/b">Officer Grade A Information Technology {now.year}</a>
         <a href="/c">Officer Grade A Information Technology {now.year} result</a>"""
-        self.assertEqual([x for x,_ in links(html,'SEBI',sources['SEBI'])],['https://www.sebi.gov.in/b'])
+        self.assertEqual([(x,classify(t)) for x,t in links(html,'SEBI',sources['SEBI'])],
+                         [('https://www.sebi.gov.in/b','Recruitment notice'),
+                          ('https://www.sebi.gov.in/c','Result')])
 
     def test_corrigendum(self):
         html = '<a href="/a">Corrigendum for CRP-SPL-XVI 2026</a>'

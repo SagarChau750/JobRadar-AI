@@ -2,6 +2,7 @@
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urldefrag
@@ -15,7 +16,34 @@ path = Path('data/jobs.json')
 now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
 today = now.date().isoformat()
 target = re.compile(r'information technology|\bIT\b|systems?|cyber|developer|data scien|software|specialist|grade.?a|crp.?spl|rrbs?', re.I)
-notice = re.compile(r'recruit|officer|grade|vacanc|advertis|crp|manager|engineer|specialist|consultant', re.I)
+notice = re.compile(r'recruit|officer|grade|vacanc|advertis|crp|manager|engineer|specialist|consultant|developer|programmer|analyst|CISO', re.I)
+tech = re.compile(r'information (?:technology|security)|\bIT\b|systems?|cyber|developer|data scien|software|CISO|programmer|database administrator',re.I)
+updates = [
+    ('Extension',r'extension|extended|extend the last'),
+    ('Amendment',r'corrigendum|addendum|revis(ed|ion)'),
+    ('Admit card',r'admit card|call letter'),
+    ('Result',r'result|short[- ]?list|score card|selected|allotment|marks obtained'),
+    ('Exam schedule',r'exam date|schedule|examination date'),
+]
+
+
+def classify(title):
+    return next((label for label,pattern in updates if re.search(pattern,title,re.I)), 'Recruitment notice')
+
+
+def window(text):
+    """Only accept an explicit application interval under a registration heading."""
+    stamp = r'(\d{1,2}[./-]\d{1,2}[./-]20\d{2})'
+    matches = re.findall(r'(?:online registration|registration of applications|online application(?:s)? (?:period|window)|apply online)[^\d]{0,85}'+stamp+r'\s*(?:to|[-–])\s*'+stamp,text,re.I)
+    if len(set(matches)) != 1:
+        return {}
+    try:
+        start,end = [datetime.strptime(re.sub(r'[./]','-',v),'%d-%m-%Y').date() for v in matches[0]]
+    except ValueError:
+        return {}
+    if 0 <= (end-start).days <= 120:
+        return dict(start=start.isoformat(),end=end.isoformat())
+    return {}
 
 
 def valid(url, org):
@@ -50,6 +78,7 @@ def links(html, org, base):
         if len(title) < 22 or re.match(r'^(download|click here|advertisement)', title, re.I):
             parent = a.find_parent(['tr','li','article']) or a.parent
             title = ' '.join(parent.stripped_strings)[:300]
+        title = ' '.join(title.split())
         url = urldefrag(urljoin(base, a['href'].strip())).url
         if not valid(url, org) or url == base or len(title) < 15:
             continue
@@ -57,10 +86,16 @@ def links(html, org, base):
             continue
         if org == 'IBPS' and not re.search(r'20\d\d|notification|corrigendum|advertisement',title,re.I):
             continue
-        if re.search('final marks|admit card|provisional|closed|selected candidates',title,re.I):
+        if re.search('joining|reporting|closed|waiting list|document verification',title,re.I):
             continue
-        if target.search(title) and notice.search(title) and not re.search(
-                r'call letter|shortlist|result|score card|allotment|interview schedule', title, re.I):
+        years = re.findall(r'\b20\d{2}\b', title+' '+urlsplit(url).path)
+        if not years and classify(title)!='Recruitment notice':
+            continue
+        if years and max(map(int,years)) < now.year - (1 if now.month <= 2 else 0):
+            continue
+        if org not in ('IBPS','SIDBI') and not tech.search(title):
+            continue
+        if (target.search(title) or tech.search(title)) and notice.search(title):
             yield url, title[:240]
 
 
@@ -77,10 +112,34 @@ def summarize(text):
     return 'AI draft · verify in notice. '+res.json()['candidates'][0]['content']['parts'][0]['text'][:600]
 
 
+def enrich(job,text):
+    if not tech.search(job['title']):
+        return
+    if job['kind']=='Recruitment notice':
+        job.update(window(text))
+        for field, pattern in [
+                ('fee',r'application fee(?:s)?'),
+                ('selection',r'(?:selection process|mode of selection)'),
+                ('pay',r'(?:basic pay|pay scale)'),
+                ('location',r'(?:place of posting|posting location)'),
+                ('degree',r'(?:educational qualifications?|essential qualification)')]:
+            line=re.search(r'(?im)^\s*'+pattern+r'\s*[:–-]\s*([^\r\n]{6,200})$',text)
+            if line:
+                job[field]='Excerpt · '+line.group(1).strip()
+    if re.search(r'contract(?:ual)? basis|fixed term',job['title'],re.I):
+        job['terms']='Contract'
+    elif re.search(r'regular basis',job['title'],re.I):
+        job['terms']='Regular'
+
+
 def scan():
     feed = json.loads(path.read_text(encoding='utf8'))
+    previous = {(j['url'],j['title']) for j in feed['jobs']}
     jobs = {j['url']: j for j in feed['jobs']}
-    for org, base in sources.items():
+    for job in jobs.values():
+        job['kind']=classify(job['title'])
+    def portal(org):
+        base = sources[org]
         try:
             if org == 'SIDBI':
                 base = 'https://www.sidbi.in/en'
@@ -91,39 +150,53 @@ def scan():
                     raise
                 base = 'https://ibps.in/'
                 html = download(base, org)
+            if re.search(b'<title>[^<]*(?:captcha|access denied|just a moment)',html,re.I):
+                raise ValueError('Interactive check')
             items = dict(links(html, org, base))
-            feed['sources'][org] = f'{len(items)} leads' if items else 'No matches · check manually'
-            for url, title in list(items.items())[:20]:
-                if url in jobs and jobs[url]['title'] == title:
+            feed['sources'][org] = (f'{len(items)} notices' if len(items)>1 else '1 notice') if items else 'No matches · check manually'
+            for url, title in list(items.items())[:12]:
+                if url in jobs and jobs[url]['title'] == title and jobs[url].get('parsed'):
                     continue
+                job = dict(title=title, org=org, url=url, kind=classify(title),seen=today)
+                if url in jobs and jobs[url]['title']==title:
+                    job['seen']=jobs[url]['seen']
+                enrich(job,title)
                 note = 'Possible match · verify IT stream, experience and closing date.'
                 pdf = url if urlsplit(url).path.lower().endswith('.pdf') else ''
-                if org in ('SEBI','IBPS') and not pdf:
+                if not pdf:
                     try:
                         detail = BeautifulSoup(download(url, org), 'html.parser')
                         for tag in detail.select('a[href],iframe[src],object[data]'):
                             candidate = urljoin(url, tag.get('href') or tag.get('src') or tag.get('data'))
-                            if valid(candidate, org) and '.pdf' in candidate.lower() and (
-                                    org == 'SEBI' or 'corrigendum' in tag.get_text().lower()):
+                            if valid(candidate,org) and re.fullmatch(r'\s*apply (online|now)\s*',tag.get_text(),re.I):
+                                job['apply']=candidate
+                            if not pdf and valid(candidate, org) and '.pdf' in candidate.lower() and (
+                                    org == 'SEBI' or re.search('corrigendum|detailed advertisement|detailed notification',tag.get_text(),re.I)):
                                 pdf = candidate
-                                break
                     except Exception:
                         pass
                 if pdf and pdf != url and pdf in jobs:
                     continue
+                parsed=True
                 if pdf:
                     try:
                         with pymupdf.open(stream=download(pdf, org), filetype='pdf') as doc:
                             text = ' '.join(page.get_text() for page in list_pages(doc))
+                        enrich(job,text)
                         note = summarize(text) or ('PDF mentions IT · check eligibility and dates.' if re.search(r'information technology|IT Officer',text,re.I) else note)
                     except Exception as exc:
+                        parsed=False
                         print(org, 'PDF or model unavailable', type(exc).__name__)
-                jobs[url] = dict(title=title, org=org, url=url, note=note, seen=today)
+                jobs[url] = dict(**job, note=note,parsed=parsed)
         except Exception as exc:
             feed['sources'][org] = 'Unavailable · check manually'
             print(org, type(exc).__name__)
         print(org, feed['sources'][org])
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(portal,sources))
+    feed['sources']={org:feed['sources'][org] for org in sources}
     feed['jobs'] = sorted(jobs.values(), key=lambda j:j['seen'], reverse=True)
+    feed['changes'] = [j['url'] for j in feed['jobs'] if (j['url'],j['title']) not in previous]
     feed['checked'] = now.strftime('%d %b %Y %H:%M IST')
     path.write_text(json.dumps(feed, indent=2, ensure_ascii=False), encoding='utf8')
 
