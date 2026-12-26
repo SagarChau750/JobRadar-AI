@@ -1,17 +1,19 @@
-# JobRadar AI
+# JobRadar AI · Android V2
 
 A personal Android study planner and Indian public-sector IT recruitment monitor. No login, database or continuously running server. GitHub Actions scans public sites independently of the phone.
 
 ## Install
 
-Open [Android preview](https://github.com/SagarChau750/JobRadar-AI/actions/workflows/apk.yml), choose a successful run, download the JobRadar-preview-arm64 artifact while signed into GitHub and extract it. Open the APK on an ARM64 Android phone. Allow installation from the file manager if prompted. This is a test build using Expo's default debug signing configuration. For distribution use your own signing credentials and the included EAS preview profile.
+Download the APK from [Releases](https://github.com/SagarChau750/JobRadar-AI/releases). Open it on an ARM64 Android phone. Allow installation from the file manager if prompted. These previews use Expo's default debug signing configuration. Only install from this repository. For distribution use your own signing credentials and the included EAS preview profile.
 
 ## On the phone
 
-- Today rotates a 150-minute IT plan at midnight IST. Check off completed blocks.
-- Jobs refreshes on open, resume or manual refresh. Save leads or mark applications. The first bundled entry is an advance notice, not an open application.
-- Exams includes a SEBI 2024 weighting breakdown, IBPS SO 2026 mains structure and IBPS RRB 2025 specialist exam timing. Each guide links the original notice. Practice checklists are editorial recommendations.
-- Settings schedules a device-local reminder after permission. Android may delay delivery. Local JSON includes preferences and progress. Uninstalling or clearing app data erases it.
+- Home lists active and upcoming roles, recent updates and portal availability. Job counts require both registration dates. Dates are inclusive by IST day. Check the exact closing time independently.
+- Jobs includes lifecycle filters, search, saved roles and organisation targets. Watch targets are informational. Mark an application stage or import a PDF from the detail screen.
+- Calendar distinguishes announced dates from the estimated IBPS window. The latter uses three historical registration months. Saving an event-bearing role enables date reminders when alerts are enabled.
+- Prepare covers SEBI, IBPS SO and IBPS RRB with linked sources, topic checklists, an original practice quiz and a 150-minute daily plan. Charts show selected available cycles. No inferred cutoffs.
+- Profile holds device-only dates, degree, category, application tracking, appearance, reminders and optional Gemini configuration. Use YYYY-MM-DD. The eligibility checks cover the bundled SEBI and IBPS SO notices. Other listings require manual verification. Android may delay reminders. App-private files are not encrypted by this app. Clearing data erases them.
+- The assistant supports simple local queries. Free-form Gemini requests require an optional separate device key in SecureStore. Only the question and public listing context go to Google. Keep personal data out of questions. The Actions secret is never compiled into Android.
 
 ## Alerts
 
@@ -23,7 +25,7 @@ In [Actions secrets](https://github.com/SagarChau750/JobRadar-AI/settings/secret
 | Gmail | SMTP_USER for the sender address, SMTP_PASS for an app password and MAIL_TO for the destination. |
 | Optional Gemini | GEMINI_API_KEY for summaries of new supported public PDFs. Set the GEMINI_MODEL repository variable if needed. |
 
-The workflow targets 06:17, 12:17 and 18:17 IST. The morning run delivers a digest of leads seen today or yesterday and the study plan. Channels without credentials are skipped. Manual runs scan without sending. GitHub may delay schedules. Keep an eye on Actions for errors.
+The workflow targets 06:17, 12:17 and 18:17 IST. The morning run attempts a digest with recent notices, selected deadline reminders and the study plan. Later scheduled scans attempt alerts for new and retitled notices. Channels without credentials are skipped. Manual runs scan without sending. GitHub may delay schedules. Check Actions for delivery errors. Android checks for new notices on refresh or resume. Daily reminders work independently of cloud delivery.
 
 ## Architecture
 
@@ -38,6 +40,7 @@ Use Node 22, Python 3.11 and an Android device or emulator.
     cd mobile
     npm ci
     npx tsc --noEmit
+    node --test radar.test.cjs
     npm start
 
 From the repository root in a Python virtual environment run
