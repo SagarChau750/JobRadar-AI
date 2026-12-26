@@ -1,33 +1,62 @@
 {
-  "checked": "26 Dec 2026 12:39 IST",
+  "checked": "26 Dec 2026 13:09 IST",
   "sources": {
-    "SEBI": "1 leads",
-    "IBPS": "1 leads",
+    "SEBI": "1 notice",
+    "IBPS": "1 notice",
     "SBI": "Unavailable · check manually",
-    "SIDBI": "1 leads",
-    "RBI": "No matches · check manually"
+    "SIDBI": "1 notice",
+    "RBI": "No matches · check manually",
+    "NABARD": "Unavailable · check manually",
+    "PFRDA": "No matches · check manually",
+    "IRDAI": "Unavailable · check manually",
+    "BOB": "Unavailable · check manually",
+    "BOI": "Unavailable · check manually",
+    "PNB": "Unavailable · check manually",
+    "Union Bank": "1 notice",
+    "Canara": "Unavailable · check manually",
+    "Indian Bank": "No matches · check manually",
+    "EXIM": "Unavailable · check manually",
+    "IFSCA": "No matches · check manually"
   },
   "jobs": [
     {
       "title": "Corrigendum dated 24.12.2026 in connection with CRP-SPL-XVI",
       "org": "IBPS",
       "url": "https://www.ibps.in/index.php/specialist-officers-xvi/",
-      "note": "Possible match · verify IT stream, experience and closing date.",
-      "seen": "2026-12-26"
+      "kind": "Amendment",
+      "seen": "2026-12-26",
+      "note": "AI draft · verify in notice. The provided text is a corrigendum notice regarding updated vacancy listings for CRP SPL-XVI (2027-28) published on 24.12.2026.\n\n**Missing Details:** The text fails to specify the IT role requirements, educational qualifications, age limits, OBC-NCL provisions, required experience, or application deadlines. These particulars are referenced only as existing within a separate, broader notification dated 01.07.2026, which is not included in the provided excerpt.",
+      "parsed": true
     },
     {
       "title": "SIDBI invites Applications for Recruitment of Officers in Grade ‘A’ and Grade ‘B’ – General and Specialist Stream – 2026-27",
       "org": "SIDBI",
       "url": "https://www.sidbi.in/en/careers/careerdetails/sidbi-invites-applications-for-recruitment-of-officers-in-grade-a-and-grade-b-general-and-specialist-stream-2026-27",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
       "note": "Possible match · verify IT stream, experience and closing date.",
-      "seen": "2026-12-26"
+      "parsed": true
+    },
+    {
+      "title": "Click here for Public Notice regarding recruitment of Data Scientist & Machine Learning (ML) Engineer on Contractual Basis",
+      "org": "Union Bank",
+      "url": "https://www.unionbankofindia.bank.in/pdf/Public notice regarding Recruitment of Data Scientist and Machine Learning (ML) Engineer-02-11-23.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-26",
+      "terms": "Contract",
+      "note": "AI draft · verify in notice. The provided text mentions the recruitment of Data Scientists and ML Engineers on a contractual basis, noting that the process starting August 2, 2023, is cancelled.\n\n**Missing Details:** The text lacks information regarding specific IT roles, degree requirements, age cutoffs, OBC-NCL provisions, and required experience. No further relevant details are available in the excerpt.",
+      "parsed": true
     },
     {
       "org": "SEBI",
       "title": "Grade A • Information Technology",
       "url": "https://www.sebi.gov.in/sebi_data/careerfiles/dec-2026/1798022178792.pdf",
       "note": "Advance notice · 10 IT posts. Check for the detailed notice on 29 Jan 2027. Dates may change.",
-      "seen": "2026-12-24"
+      "seen": "2026-12-24",
+      "kind": "Recruitment notice"
     }
+  ],
+  "changes": [
+    "https://www.unionbankofindia.bank.in/pdf/Public notice regarding Recruitment of Data Scientist and Machine Learning (ML) Engineer-02-11-23.pdf"
   ]
 }
