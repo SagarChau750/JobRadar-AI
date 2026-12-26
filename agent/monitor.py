@@ -31,6 +31,11 @@ def classify(title):
     return next((label for label,pattern in updates if re.search(pattern,title,re.I)), 'Recruitment notice')
 
 
+def archived(url):
+    suffix = re.search(r'\b\d{2}[-_]\d{2}[-_](\d{2})\.pdf$',urlsplit(url).path,re.I)
+    return bool(suffix and 2000+int(suffix.group(1)) < now.year-1)
+
+
 def window(text):
     """Only accept an explicit application interval under a registration heading."""
     stamp = r'(\d{1,2}[./-]\d{1,2}[./-]20\d{2})'
@@ -80,7 +85,7 @@ def links(html, org, base):
             title = ' '.join(parent.stripped_strings)[:300]
         title = ' '.join(title.split())
         url = urldefrag(urljoin(base, a['href'].strip())).url
-        if not valid(url, org) or url == base or len(title) < 15:
+        if not valid(url, org) or url == base or len(title) < 15 or archived(url):
             continue
         if org == 'SEBI' and (str(now.year) not in title or 'information technology' not in title.lower()):
             continue
@@ -135,7 +140,7 @@ def enrich(job,text):
 def scan():
     feed = json.loads(path.read_text(encoding='utf8'))
     previous = {(j['url'],j['title']) for j in feed['jobs']}
-    jobs = {j['url']: j for j in feed['jobs']}
+    jobs = {j['url']: j for j in feed['jobs'] if not archived(j['url'])}
     for job in jobs.values():
         job['kind']=classify(job['title'])
     def portal(org):
@@ -182,6 +187,9 @@ def scan():
                     try:
                         with pymupdf.open(stream=download(pdf, org), filetype='pdf') as doc:
                             text = ' '.join(page.get_text() for page in list_pages(doc))
+                        if re.search(r'(?:process|recruitment|advertisement).{0,80}\b(?:cancelled|withdrawn)\b', ' '.join(text.split()), re.I):
+                            jobs.pop(url,None)
+                            continue
                         enrich(job,text)
                         note = summarize(text) or ('PDF mentions IT · check eligibility and dates.' if re.search(r'information technology|IT Officer',text,re.I) else note)
                     except Exception as exc:

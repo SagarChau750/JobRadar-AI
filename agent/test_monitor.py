@@ -17,7 +17,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(classify('IT officer admit card'),'Admit card')
 
     def test_archive(self):
-        html='<a href="/2022.pdf">IT Officer Recruitment Corrigendum</a><a href="/pdf">List of IT officers with reporting date</a>'
+        html='<a href="/2022.pdf">IT Officer Recruitment Corrigendum</a><a href="/pdf">List of IT officers with reporting date</a><a href="/IT-02-11-23.pdf">Recruitment of Data Scientist</a>'
         self.assertFalse(list(links(html,'PNB',sources['PNB'])))
     def test_domains(self):
         self.assertFalse(valid('https://www.sebi.gov.in.example.com/test','SEBI'))
