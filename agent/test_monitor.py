@@ -3,6 +3,16 @@ from monitor import links, now, sources, valid, window, enrich, classify
 
 
 class Tests(unittest.TestCase):
+    def test_general_recruitment(self):
+        html=f"""<a href="/po">CRP-PO/MT-XVI Posted on 24 Dec, {now.year}</a>
+        <a href="/po">Corrigendum dated 24.12.{now.year} for CRP-PO/MT-XVI</a>
+        <a href="/junior">Recruitment of Junior Associates {now.year}</a>
+        <a href="/medical">Recruitment of Medical Consultants {now.year}</a>"""
+        rows=list(links(html,'IBPS',sources['IBPS']))
+        self.assertEqual(len(rows),2)
+        self.assertEqual(classify(rows[0][1]),'Amendment')
+        self.assertEqual(classify('Updated Vacancies for CRP-CSA-XVI'),'Amendment')
+
     def test_intervals(self):
         self.assertEqual(window('Online registration: 01.07.2027 to 22.07.2027'),
                          {'start':'2027-07-01','end':'2027-07-22'})

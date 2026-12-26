@@ -10,16 +10,17 @@ import requests
 env = os.getenv
 today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
 feed = json.loads(Path('data/jobs.json').read_text(encoding='utf8'))
-recent = [j for j in feed['jobs'] if j['seen'] >= str(today-timedelta(days=1))]
+current = [j for j in feed['jobs'] if not j.get('end') or j['end']>=str(today)]
+recent = [j for j in current if j['seen'] >= str(today-timedelta(days=1))]
 instant = env('MODE') == 'changes'
 if instant:
-    recent = [j for j in feed['jobs'] if j['url'] in feed.get('changes',[])]
+    recent = [j for j in current if j['url'] in feed.get('changes',[])]
     if not recent:
         raise SystemExit(0)
 topic = ['SQL & indexing','TCP/IP','Scheduling & locks','Trees & hashing','OOP & testing','Algorithms','Timed IT mock'][today.weekday()]
 body = f'JobRadar • {today}\n150 min plan: {topic} (60), aptitude (35), English (25), finance (15), review (15).\n'
 if instant:
-    body = 'JobRadar • New banking IT updates\n'
+    body = 'JobRadar • New banking recruitment updates\n'
 else:
     for role in feed['jobs']:
         if role.get('end') in {str(today+timedelta(days=n)) for n in (0,1,3,7)}:
@@ -41,7 +42,7 @@ else:
 if all(env(k) for k in ['SMTP_USER','SMTP_PASS','MAIL_TO']):
     try:
         mail = EmailMessage()
-        mail['From'], mail['To'], mail['Subject'] = env('SMTP_USER'), env('MAIL_TO'), 'JobRadar IT updates' if instant else 'JobRadar daily IT brief'
+        mail['From'], mail['To'], mail['Subject'] = env('SMTP_USER'), env('MAIL_TO'), 'JobRadar banking updates' if instant else 'JobRadar daily banking brief'
         mail.set_content(body)
         with smtplib.SMTP_SSL('smtp.gmail.com',465,context=ssl.create_default_context(),timeout=25) as server:
             server.login(env('SMTP_USER').strip(), ''.join(env('SMTP_PASS').split()))

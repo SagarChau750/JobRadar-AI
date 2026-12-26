@@ -17,6 +17,26 @@ IT = re.compile(
     re.I,
 )
 MIXED = re.compile(r"lateral|specialist|technical|expert|various posts|multiple posts", re.I)
+GENERAL = re.compile(
+    r"\bprobationary officers?\b|\bprobationary associates?\b|management trainees?"
+    r"|\bCRP[\s-]*(?:PO|CSA|Clerks?)\b|customer service associates?|junior associates?"
+    r"|office assistants?|generalist officers?|general banking officers?|"
+    r"\b(?:officers?\s+)?scale[\s-]+(?:I|1)\b|"
+    r"\bgeneral\s+(?:stream|cadre)|\bgrade\s*['‘’]?[AB]\b.{0,90}\bgeneral\b|"
+    r"\b(?:RBI|Reserve Bank of India)\s+Assistant\b|recruitment (?:for the post )?of assistants?\b(?!\s+manager)",
+    re.I,
+)
+
+
+def general(title):
+    """Discovery only. Qualification, cutoffs and dates require separate evidence."""
+    if IT.search(title) or re.search(
+        r"medical|pharmacist|retired|deputation|legal officer|civil engineer|general manager|"
+        r"chief manager|specialist officers?|security guard|fire officer|chartered accountant|"
+        r"office attendant|sports quota|ex-servicemen only|rajbhasha", title, re.I
+    ):
+        return False
+    return bool(GENERAL.search(title))
 CHALLENGE = re.compile(r"human visitor|verify you are human|what code is in the image|captcha verification|access denied|just a moment", re.I)
 
 
@@ -44,7 +64,7 @@ def rbi(doc, base, download, valid):
     items = {}
     missed = 0
     for url, title in rows.items():
-        if IT.search(title):
+        if IT.search(title) or general(title):
             items[url] = title[:240]
         elif MIXED.search(title) and not re.search(r"medical|pharmacist", title, re.I):
             try:
@@ -57,7 +77,8 @@ def rbi(doc, base, download, valid):
                     missed += 1
             except (ValueError, requests.RequestException):
                 missed += 1
-    label = f"{len(rows)} notices checked · {len(items)} IT leads"
+    count = sum(general(title) for title in items.values())
+    label = f"{len(rows)} checked · {len(items)-count} IT · {count} general"
     if missed:
         label += f" · {missed} details unavailable"
     return items, label
@@ -84,17 +105,18 @@ def sbi(doc, base, valid, year):
                     break
                 title = clean(header)
                 break
-        if not re.search(r"recruitment|engagement|appointment|vacanc|officer|manager", title, re.I):
+        if not (general(title) or re.search(r"recruitment|engagement|appointment|vacanc|officer|manager", title, re.I)):
             continue
         checked.add(url)
         years = re.findall(r"\b20\d{2}\b", title)
         if years and max(map(int, years)) < year-1:
             continue
-        if IT.search(title):
+        if IT.search(title) or general(title):
             items[url] = title[:240]
     if not checked:
         raise ValueError("Recruitment headings missing")
-    return items, f"{len(checked)} notices checked · {len(items)} IT leads"
+    count = sum(general(title) for title in items.values())
+    return items, f"{len(checked)} checked · {len(items)-count} IT · {count} general"
 
 
 def bank_listings(org, base, download, valid, year):

@@ -2,7 +2,7 @@ import unittest
 
 from requests import HTTPError, Response
 from monitor import sources, valid, now
-from bank_portals import bank_listings
+from bank_portals import bank_listings,general
 
 
 def read(org, fetch):
@@ -31,9 +31,19 @@ class BankTests(unittest.TestCase):
             <a href="bs_viewcontent.aspx?Id=3">Lateral recruitment of experts</a>
             </td></tr></table>'''
         items, status = read('RBI',get)
-        self.assertEqual(len(items),1)
-        self.assertIn('3 notices checked',status)
-        self.assertIn('Data Scientist',next(iter(items.values())))
+        self.assertEqual(len(items),2)
+        self.assertIn('3 checked · 1 IT · 1 general',status)
+        self.assertTrue(any('Data Scientist' in v for v in items.values()))
+
+    def test_generalist_limits(self):
+        for title in ['Officers in Grade ‘A’ (Direct Recruit-DR) (On Probation-OP) (General)',
+                      'Recruitment of Probationary Officers', 'CRP-PO/MT', 'RRB Officer Scale-I',
+                      'Junior Associates (Customer Support & Sales)', 'General Stream', 'RBI Assistant']:
+            self.assertTrue(general(title),title)
+        for title in ['Medical Consultant','General Manager (Credit)','Officer Scale-II specialist',
+                      'Assistant Manager (Systems)','General stream and Information Technology',
+                      'Medical Officer Scale I']:
+            self.assertFalse(general(title),title)
 
     def test_sbi_fallback(self):
         def get(url, org):
@@ -45,4 +55,4 @@ class BankTests(unittest.TestCase):
             <a href="/medical.pdf">Detailed advertisement</a></section>'''
         items,status=read('SBI',get)
         self.assertEqual(list(items),['https://sbi.bank.in/details.pdf'])
-        self.assertIn('2 notices checked',status)
+        self.assertIn('2 checked',status)

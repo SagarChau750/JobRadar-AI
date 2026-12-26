@@ -1,4 +1,4 @@
-# JobRadar AI · Android V3
+# JobRadar AI · Android V3.1
 
 A personal Android study planner and Indian public-sector IT recruitment monitor. No login, database or continuously running server. GitHub Actions scans public sites independently of the phone.
 
@@ -12,8 +12,14 @@ Download the APK from [Releases](https://github.com/SagarChau750/JobRadar-AI/rel
 - Jobs includes lifecycle filters, search, saved roles and organisation targets. Watch targets are informational. Mark an application stage or import a PDF from the detail screen.
 - Calendar shows an agenda followed by the month view. The estimated IBPS window uses three historical registration months. Saving an event-bearing role follows its dates by default. Use the reminder button to override that setting. The first reminder also enables daily alerts.
 - Prepare covers SEBI, IBPS SO and IBPS RRB with linked sources, topic checklists, a rotating technical lesson with a practice question and a 150-minute daily plan. Charts show selected available cycles. No inferred cutoffs.
-- Profile holds device-only dates, degree, category, application tracking, appearance, reminders and optional Gemini configuration. Use YYYY-MM-DD. The eligibility checks cover the bundled SEBI and IBPS SO notices. Other listings require manual verification. Android may delay reminders. App-private files are not encrypted by this app. Clearing data erases them.
+- Profile holds device-only dates, degree, category, application tracking, appearance, reminders and optional Gemini configuration. Use YYYY-MM-DD. The eligibility checks cover the bundled SEBI IT and General, RBI Grade A General and IBPS SO notices. Other listings require manual verification. Android may delay reminders. App-private files are not encrypted by this app. Clearing data erases them.
 - The assistant supports simple local queries. Free-form Gemini requests require an optional separate device key in SecureStore. Only the question and public listing context go to Google. Keep personal data out of questions. The Actions secret is never compiled into Android.
+
+## General banking opportunities
+
+Use Jobs → General for the wider stream and Jobs → filters → Likely matches for active opportunities with supported checks. General discovery includes Grade A and B generalist notices, probationary officers, junior associates, clerical and RRB entry roles. Discovery does not guarantee a match. Verify the notice for experience, nationality, local language and category requirements. The cloud service has no access to the private profile.
+
+Enter the university's official aggregate percentage in Profile. Use the CGPA fallback only if no conversion rule exists. The app checks the undergraduate route and flags alternate qualifications for review. The 2027 RBI planning months come from the [official calendar](https://opportunities.rbi.org.in/downloads/Class_I_(Officers)_Annual_Recruitment_Calendar_2027.pdf). These are not application dates. The [2026 Grade A General recruitment](https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5241) is closed.
 
 ## Understanding source checks
 
