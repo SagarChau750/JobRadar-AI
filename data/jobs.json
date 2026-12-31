@@ -1,11 +1,11 @@
 {
-  "checked": "30 Dec 2026 20:14 IST",
+  "checked": "31 Dec 2026 12:52 IST",
   "sources": {
     "SEBI": "1 notice",
-    "IBPS": "4 notices",
+    "IBPS": "3 notices",
     "SBI": "HTTP 404 · check manually · 2 two-source matches",
     "SIDBI": "1 notice",
-    "RBI": "10 checked · 0 IT · 1 general",
+    "RBI": "11 checked · 0 IT · 2 general",
     "NABARD": "Unavailable · check manually",
     "PFRDA": "No matches · check manually",
     "IRDAI": "No matches · check manually",
@@ -19,6 +19,28 @@
     "IFSCA": "No matches · check manually"
   },
   "jobs": [
+    {
+      "title": "Edit Window for Candidates to Modify/ Rectify Application Form - Recruitment for the Post of Officers in Grade ‘A’ (Direct Recruit-DR) (On Probation-OP) (General) in Combined Seniority Group (CSG) Cadre - Panel Year (PY) - 2026 in Reserve B",
+      "org": "RBI",
+      "url": "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5272",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-31",
+      "stream": "General",
+      "note": "General recruitment · check degree, marks, age, language, experience and dates in the official notice.",
+      "parsed": true
+    },
+    {
+      "title": "Notification for Common Recruitment Process for CRP- PO/MTs-XVI",
+      "org": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2026-12-31",
+      "stream": "General",
+      "start": "2026-07-01",
+      "end": "2026-07-21",
+      "note": "AI draft · verify in notice. IBPS recruits Probationary Officers/Management Trainees for participating banks. Candidates aged 20–30 (with OBC-NCL age relaxation of 3 years) can apply from July 1–21, 2026. The process involves preliminary/main exams and interviews. \n\n**Missing details:** Specific degree type, minimum marks percentage, experience requirements, and language proficiency criteria are not provided in the excerpt. Candidates must verify these details on the official IBPS website.",
+      "parsed": true
+    },
     {
       "title": "Corrigendum dated 24.12.2026 in connection with CRP-SPL-XVI",
       "org": "IBPS",
@@ -166,5 +188,8 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": []
+  "changes": [
+    "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5272",
+    "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf"
+  ]
 }
