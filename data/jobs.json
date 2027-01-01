@@ -1,11 +1,11 @@
 {
-  "checked": "01 Jan 2027 13:09 IST",
+  "checked": "01 Jan 2027 20:55 IST",
   "sources": {
     "SEBI": "No matches · check manually",
     "IBPS": "2 notices",
     "SBI": "HTTP 404 · check manually · 1 two-source matches",
     "SIDBI": "1 notice",
-    "RBI": "12 checked · 0 IT · 2 general",
+    "RBI": "13 checked · 1 IT · 2 general",
     "NABARD": "Unavailable · check manually",
     "PFRDA": "No matches · check manually",
     "IRDAI": "No matches · check manually",
@@ -27,6 +27,16 @@
       "seen": "2027-01-01",
       "terms": "Regular",
       "note": "AI draft · verify in notice. IBPS is hiring Professors (47–55 years) and Deputy Managers-AI (23–30 years). Professors need a Ph.D. with 55% marks; Managers require B.E./B.Tech/MCA/M.Sc. Both need post-qualification experience (12 and 3 years, respectively). Registration runs Jan 1–14, 2027, with exams/interviews in Jan–Feb 2027.\n\n**Missing details:** OBC-NCL reservation status, specific language requirements, and application fee details are not provided in the text.",
+      "parsed": true
+    },
+    {
+      "title": "Lateral Recruitment of Chief Technology Officer (CTO), Chief Artificial Intelligence Officer (CAIO), Chief FinTech Officer (CFTO) and Chief Information Security Officer (CISO) on a Full-time Contract Basis",
+      "org": "RBI",
+      "url": "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5275",
+      "kind": "Recruitment notice",
+      "seen": "2027-01-01",
+      "terms": "Contract",
+      "note": "Possible match · verify IT stream, experience and closing date.",
       "parsed": true
     },
     {
@@ -177,6 +187,6 @@
     }
   ],
   "changes": [
-    "https://www.ibps.in/wp-content/uploads/1.ADVERTISEMENT_FOR_PROFESSOR_AND_DM-AI_APPLICATION_DEVELOPER.pdf"
+    "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5275"
   ]
 }
