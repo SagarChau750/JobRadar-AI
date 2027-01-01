@@ -1,11 +1,11 @@
 {
-  "checked": "31 Dec 2026 20:26 IST",
+  "checked": "01 Jan 2027 13:09 IST",
   "sources": {
-    "SEBI": "1 notice",
-    "IBPS": "3 notices",
-    "SBI": "HTTP 404 · check manually · 2 two-source matches",
+    "SEBI": "No matches · check manually",
+    "IBPS": "2 notices",
+    "SBI": "HTTP 404 · check manually · 1 two-source matches",
     "SIDBI": "1 notice",
-    "RBI": "11 checked · 0 IT · 2 general",
+    "RBI": "12 checked · 0 IT · 2 general",
     "NABARD": "Unavailable · check manually",
     "PFRDA": "No matches · check manually",
     "IRDAI": "No matches · check manually",
@@ -19,6 +19,16 @@
     "IFSCA": "No matches · check manually"
   },
   "jobs": [
+    {
+      "title": "Advertisement Posted on 01 Jan, 2027 Advertisement for Direct Recruitment of Professor & Deputy Manager - AI Application Developer on Regular Basis in IBPS",
+      "org": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/1.ADVERTISEMENT_FOR_PROFESSOR_AND_DM-AI_APPLICATION_DEVELOPER.pdf",
+      "kind": "Recruitment notice",
+      "seen": "2027-01-01",
+      "terms": "Regular",
+      "note": "AI draft · verify in notice. IBPS is hiring Professors (47–55 years) and Deputy Managers-AI (23–30 years). Professors need a Ph.D. with 55% marks; Managers require B.E./B.Tech/MCA/M.Sc. Both need post-qualification experience (12 and 3 years, respectively). Registration runs Jan 1–14, 2027, with exams/interviews in Jan–Feb 2027.\n\n**Missing details:** OBC-NCL reservation status, specific language requirements, and application fee details are not provided in the text.",
+      "parsed": true
+    },
     {
       "title": "Edit Window for Candidates to Modify/ Rectify Application Form - Recruitment for the Post of Officers in Grade ‘A’ (Direct Recruit-DR) (On Probation-OP) (General) in Combined Seniority Group (CSG) Cadre - Panel Year (PY) - 2026 in Reserve B",
       "org": "RBI",
@@ -137,28 +147,6 @@
     },
     {
       "org": "SBI",
-      "ref": "CRPD/SCO/2026-27/35",
-      "title": "SBI: DGM (Incident Response)",
-      "url": "https://sbi.bank.in/documents/77530/57941334/FINAL++ADVT+SCO+35++%281%29.pdf/7d8f73bd-bdec-6ff8-e50d-9dfea328a33e?t=1796884969238",
-      "stream": "Specialist",
-      "secondary": true,
-      "kind": "Reported · confirm with SBI",
-      "seen": "2026-12-26",
-      "end": "2026-12-31",
-      "refs": [
-        [
-          "Sarkari Postings",
-          "https://sarkaripostings.com/sbi/sco-advt-35-2026/"
-        ],
-        [
-          "FreeJobAlert",
-          "https://www.freejobalert.com/articles/sbi-dgm-incident-response-recruitment-2026-3089384"
-        ]
-      ],
-      "note": "Two sources agree on the advertisement, PDF link and deadline. Check eligibility and any changes with SBI."
-    },
-    {
-      "org": "SBI",
       "ref": "CRPD/SCO/2026-27/37",
       "title": "SBI: Market Research Analyst and 1 more post",
       "url": "https://sbi.bank.in/documents/77530/57941334/22122026_DRAFT+ADVT+_SCO+_37.pdf/56b7f3dc-3371-9845-cd5b-1315ed4ba13b?t=1797933817281",
@@ -188,5 +176,7 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": []
+  "changes": [
+    "https://www.ibps.in/wp-content/uploads/1.ADVERTISEMENT_FOR_PROFESSOR_AND_DM-AI_APPLICATION_DEVELOPER.pdf"
+  ]
 }
