@@ -1,5 +1,5 @@
 {
-  "checked": "01 Jan 2027 20:55 IST",
+  "checked": "02 Jan 2027 12:39 IST",
   "sources": {
     "SEBI": "No matches · check manually",
     "IBPS": "2 notices",
@@ -186,7 +186,5 @@
       "kind": "Recruitment notice"
     }
   ],
-  "changes": [
-    "https://opportunities.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5275"
-  ]
+  "changes": []
 }
